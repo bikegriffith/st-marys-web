@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { fmt } from '../lib/site';
+interface Props { post: CollectionEntry<'news'>; headingLevel?: 'h2' | 'h3' }
+const { post, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<article class="card">
+  <Image src={post.data.image} alt={post.data.imageAlt} widths={[360, 560, 760]} sizes="(max-width: 700px) 100vw, 380px" class="card-img" />
+  <p class="card-meta"><span class="eyebrow">{post.data.tag}</span> <time datetime={post.data.date.toISOString()}>{fmt.dateOnly(post.data.date)}</time></p>
+  <H class="card-title"><a href={`/news/${post.id}`}>{post.data.title}</a></H>
+  <p class="card-summary">{post.data.summary}</p>
+</article>
+
+<style>
+  .card { position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .card :global(.card-img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  .card-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-top: 4px; font-size: 13px; color: var(--muted); }
+  .card-meta .eyebrow { font-size: 12px; letter-spacing: 0.14em; }
+  .card-title { font-size: 25px; font-weight: 600; line-height: 1.15; }
+  .card-title a { color: var(--navy); }
+  /* Make the whole card clickable while keeping one link for screen readers */
+  .card-title a::after { content: ''; position: absolute; inset: 0; }
+  .card:hover .card-title a { text-decoration: underline; text-underline-offset: 3px; }
+  .card-summary { font-size: 15px; color: #4a5468; }
+</style>

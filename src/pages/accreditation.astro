@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import DocList from '../components/DocList.astro';
+import { docGroup, documents, settings } from '../lib/site';
+const policies = docGroup('policies');
+---
+<BaseLayout title="Accreditation & policies" description="St. Mary Catholic School accreditation, Ohio-required postings, handbook and policies.">
+  <PageHeader title="Accreditation & policies" eyebrow="About" summary="St. Mary is a state-chartered nonpublic school and a school of the Diocese of Cleveland." />
+  <div class="container section layout">
+    <div class="prose">
+      <h2>Accreditation</h2>
+      <p>St. Mary Catholic School is accredited by the <strong>Ohio Catholic School Accrediting Association (OCSAA)</strong> and the <strong>Ohio Association of Elementary School Administrators (OAESA)</strong>, and is chartered by the State of Ohio.</p>
+      <h2>Information Ohio requires us to post</h2>
+      <p>Ohio law (Ohio Revised Code 3301.164) asks chartered nonpublic schools to publish two things on their website:</p>
+      <ul>
+        <li>Our <strong>enrollment count</strong> as of October of the current school year.</li>
+        <li>Our <strong>criminal background check policy</strong> for teachers, staff and volunteers who work directly with students.</li>
+      </ul>
+      <p>Both are in the list of documents on this page.</p>
+      <h2>Nondiscrimination</h2>
+      <p>{settings.nondiscrimination}</p>
+    </div>
+    <section class="docs-card" aria-labelledby="docs-h">
+      <h2 id="docs-h">Documents</h2>
+      {documents.sample && <p class="todo-note">Sample entries until the school's Google Drive folder is connected.</p>}
+      {policies && <DocList items={policies.items} />}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
+  .prose { flex: 3 1 480px; }
+  .docs-card { flex: 2 1 340px; background: var(--white); border: 1px solid var(--rule); padding: clamp(24px, 3vw, 36px); }
+  .docs-card h2 { font-size: 28px; font-weight: 600; margin-bottom: 12px; }
+  .docs-card .todo-note { margin-bottom: 12px; }
+</style>

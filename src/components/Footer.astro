@@ -1,0 +1,56 @@
+---
+import { settings, telHref } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="wide">
+      <p class="footer-name">{settings.schoolName}</p>
+      <p>{settings.address.street}<br />{settings.address.city}, {settings.address.state} {settings.address.zip}</p>
+      <a class="accent" href={settings.links.map}>Get directions</a>
+    </div>
+    <div class="wide">
+      <h2 class="footer-head">Contact</h2>
+      <a href={telHref}>{settings.phone}</a>
+      <a href={`mailto:${settings.email}`}>{settings.email}</a>
+      <p>Office: {settings.officeHours}</p>
+      <p>Classes begin at {settings.schoolDayStart}</p>
+    </div>
+    <div>
+      <h2 class="footer-head">Families</h2>
+      <a href="/forms">Forms &amp; documents</a>
+      <a href="/families/supply-list">Supply list {settings.currentSchoolYear}</a>
+      <a href="/families/dress-code">Dress code</a>
+      <a href="/families/parent-resources">Parent resources</a>
+      <a href="/accreditation">Accreditation &amp; policies</a>
+    </div>
+    <div>
+      <h2 class="footer-head">Connect</h2>
+      <a href={settings.links.facebook}>Facebook</a>
+      <a href={settings.links.instagram}>Instagram</a>
+      <a href={settings.links.parish}>St. Mary Parish</a>
+      <a href="/news">School news</a>
+    </div>
+  </div>
+  <div class="container footer-legal">
+    <p>© {year} {settings.schoolName}, Akron · Diocese of Cleveland</p>
+    <p class="nondisc">{settings.nondiscrimination}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--navy-deep); color: #c9ceda; font-size: 15px; }
+  .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 40px 32px; padding-top: 64px; padding-bottom: 40px; }
+  .footer-grid > div { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .footer-grid a { color: #c9ceda; }
+  .footer-grid a:hover { color: var(--ivory); }
+  .footer-grid .accent { color: #bfd3ea; }
+  .footer-name { font-family: var(--serif); font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--ivory); }
+  .footer-head { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ivory); line-height: 1.55; }
+  .footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-top: 20px; padding-bottom: 32px; border-top: 1px solid #2c3a58; font-size: 13px; color: #a3acbf; }
+  .nondisc { max-width: 46em; }
+  @media (max-width: 640px) {
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .wide { grid-column: 1 / -1; }
+  }
+</style>

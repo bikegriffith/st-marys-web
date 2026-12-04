@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const siblings = (await getCollection('pages'))
+  .filter((p) => p.id !== page.id && p.id.split('/')[0] === page.id.split('/')[0] && p.id.includes('/'))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title={page.data.title} description={page.data.summary}>
+  <PageHeader title={page.data.title} eyebrow={page.data.eyebrow} summary={page.data.summary} />
+  <div class="container section body">
+    <article class="prose">
+      {page.data.heroImage && <Image src={page.data.heroImage} alt={page.data.heroImageAlt ?? ''} widths={[640, 960]} sizes="(max-width: 700px) 100vw, 700px" class="page-hero" />}
+      <Content />
+    </article>
+    {siblings.length > 0 && (
+      <aside class="related" aria-label="More in this section">
+        <p class="eyebrow">More in this section</p>
+        <ul role="list">
+          {siblings.map((s) => <li><a href={`/${s.id}`}>{s.data.title}</a></li>)}
+        </ul>
+      </aside>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .body { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
+  .prose { flex: 3 1 520px; min-width: 0; }
+  .prose :global(.page-hero) { width: 100%; border-radius: var(--radius); margin-bottom: 24px; }
+  .related { flex: 1 1 220px; border-top: 2px solid var(--sky); padding-top: 16px; }
+  .related ul { list-style: none; margin: 12px 0 0; padding: 0; }
+  .related a { display: block; padding: 10px 0; border-bottom: 1px solid var(--rule); font-weight: 500; }
+</style>

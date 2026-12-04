@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { settings, telHref } from '../lib/site';
+---
+<BaseLayout title="Page not found">
+  <section class="container section nf">
+    <p class="eyebrow">Page not found</p>
+    <h1 class="h-large">We couldn't find that page.</h1>
+    <p class="lede">It may have moved when we launched our new website. These are the pages families look for most:</p>
+    <ul role="list">
+      <li><a href="/calendar">School calendar</a></li>
+      <li><a href="/forms">Forms &amp; documents</a></li>
+      <li><a href="/admissions">Admissions</a></li>
+      <li><a href="/families">Families</a></li>
+      <li><a href="/">Home page</a></li>
+    </ul>
+    <p>Or call the office at <a href={telHref}>{settings.phone}</a>.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { max-width: 760px; display: flex; flex-direction: column; gap: 18px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li a { display: block; padding: 12px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
+</style>

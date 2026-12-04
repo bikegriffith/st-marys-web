@@ -1,0 +1,73 @@
+{
+  "hero": {
+    "eyebrow": "Kindergarten–Grade 8 · Since 1887",
+    "title": "Faith, learning and character in the heart of Akron.",
+    "intro": "For more than a century, St. Mary has given children in downtown Akron a strong foundation: small classes, caring teachers and a Catholic education open to every family.",
+    "image": "@uploads/cookies-with-buddies-hero.jpg",
+    "imageAlt": "Students smiling around a table at Cookies with Buddies",
+    "badgeTitle": "Now enrolling",
+    "badgeText": "EdChoice scholarships accepted"
+  },
+  "quickLinks": [
+    {
+      "label": "School calendar",
+      "sub": "Every 2026–27 date",
+      "href": "/calendar"
+    },
+    {
+      "label": "Forms",
+      "sub": "Registration, medical, permission",
+      "href": "/forms"
+    },
+    {
+      "label": "Grades portal",
+      "sub": "Interim reports and report cards",
+      "href": "settings:gradesPortal"
+    },
+    {
+      "label": "Supply list",
+      "sub": "2026–27, by grade",
+      "href": "/families/supply-list"
+    },
+    {
+      "label": "Google Classroom",
+      "sub": "Login help for families",
+      "href": "/families#google-classroom"
+    }
+  ],
+  "pillars": {
+    "eyebrow": "Why St. Mary",
+    "title": "A Catholic education within reach of every family.",
+    "items": [
+      {
+        "title": "Rooted in faith",
+        "body": "Prayer, Mass, the sacraments and service woven through every grade, kindergarten through eighth."
+      },
+      {
+        "title": "Small classes",
+        "body": "Teachers who know each child by name, plus tutoring, speech services and a school psychologist for students who need extra help."
+      },
+      {
+        "title": "Ready for high school",
+        "body": "95% of our 2026 graduates went on to private high schools, and our attendance rate is 98%."
+      },
+      {
+        "title": "Within reach",
+        "body": "EdChoice scholarships, diocesan tuition assistance, free school meals and busing through Akron Public Schools."
+      }
+    ]
+  },
+  "admissions": {
+    "eyebrow": "Admissions",
+    "body": "We accept applications year-round for kindergarten through eighth grade. Visit a classroom, meet our teachers and ask about EdChoice scholarships and diocesan tuition assistance.",
+    "steps": [
+      "Request information or schedule a visit.",
+      "Apply for an EdChoice scholarship and tuition assistance.",
+      "Complete registration with the school office."
+    ]
+  },
+  "support": {
+    "title": "Help a child in Akron break the cycle of poverty through a quality education.",
+    "body": "Gifts to the St. Mary Urban Education Endowment Fund at the Akron Community Foundation support our students now and for generations to come."
+  }
+}

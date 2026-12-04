@@ -1,0 +1,22 @@
+---
+import { activeAlert } from '../lib/site';
+const alert = activeAlert();
+---
+{alert && (
+  <div class="alert" role="status">
+    <div class="container alert-inner">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <p>
+        {alert.message}
+        {alert.linkHref && alert.linkLabel && <a href={alert.linkHref}>{alert.linkLabel}</a>}
+      </p>
+    </div>
+  </div>
+)}
+
+<style>
+  .alert { background: #f6e7b8; color: #3b2d00; font-weight: 600; font-size: 16px; }
+  .alert-inner { display: flex; align-items: center; gap: 12px; padding-block: 12px; }
+  .alert svg { flex: none; }
+  .alert a { color: #3b2d00; text-decoration: underline; margin-left: 8px; }
+</style>

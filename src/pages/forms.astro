@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import DocList from '../components/DocList.astro';
+import { allDocGroups, documents, settings, telHref } from '../lib/site';
+const groups = allDocGroups();
+---
+<BaseLayout title="Forms & documents" description="Download St. Mary Catholic School forms, the supply list, handbook and required policies.">
+  <PageHeader title="Forms & documents" eyebrow="Families" summary="Download, print and return forms to the school office unless the form says otherwise." />
+  <div class="container section">
+    {documents.sample && (
+      <p class="todo-note">These are sample entries. Once the school's Google Drive folders are connected, this list updates automatically every night.</p>
+    )}
+    <div class="groups">
+      {groups.map((g) => (
+        <section class="group" aria-labelledby={`g-${g.slug}`}>
+          <h2 id={`g-${g.slug}`} class="h-section">{g.folder}</h2>
+          {g.description && <p class="desc">{g.description}</p>}
+          {g.items.length ? <DocList items={g.items} /> : <p class="desc">Nothing here yet.</p>}
+        </section>
+      ))}
+    </div>
+    <p class="help">Can't find a form? Call the office at <a href={telHref}>{settings.phone}</a>.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 56px; margin-top: 24px; }
+  .group h2 { margin-bottom: 8px; }
+  .desc { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+  .help { margin-top: 48px; color: var(--slate); }
+  .help a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 420px) { .groups { grid-template-columns: 1fr; } }
+</style>

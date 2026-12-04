@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+!.env.example
+.DS_Store
+# Files mirrored from Google Drive at build time
+public/docs/
+wrangler.log

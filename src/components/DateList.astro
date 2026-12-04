@@ -1,0 +1,34 @@
+---
+import { eventDate, fmt, type CalendarEvent } from '../lib/site';
+interface Props { events: CalendarEvent[]; showWeekday?: boolean }
+const { events, showWeekday = true } = Astro.props;
+---
+<ul class="dates" role="list">
+  {events.map((e) => {
+    const d = eventDate(e);
+    const note = [showWeekday ? fmt.weekday(d) : null, !e.allDay ? fmt.time(d) : null, e.note].filter(Boolean).join(' · ');
+    return (
+      <li>
+        <time datetime={e.start} class="date-block">
+          <span class="mon">{fmt.mon(d)}</span>
+          <span class="day">{fmt.day(d)}</span>
+        </time>
+        <div class="date-text">
+          <span class="date-title">{e.title}</span>
+          {note && <span class="date-note">{note}</span>}
+        </div>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .dates { list-style: none; margin: 0; padding: 0; }
+  .dates li { display: flex; gap: 20px; padding: 16px 0; border-top: 1px solid var(--rule); }
+  .date-block { width: 52px; flex: none; display: flex; flex-direction: column; align-items: center; }
+  .mon { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-text); font-weight: 600; }
+  .day { font-family: var(--serif); font-size: 34px; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
+  .date-text { display: flex; flex-direction: column; justify-content: center; }
+  .date-title { font-weight: 600; line-height: 1.3; }
+  .date-note { font-size: 14px; color: var(--muted); }
+</style>

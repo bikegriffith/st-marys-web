@@ -1,0 +1,19 @@
+# Triggered by the "Rebuild site now" button in Pages CMS.
+# Pages CMS requires a workflow_dispatch input named "payload"; we don't use its contents.
+name: Rebuild (from Pages CMS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  rebuild:
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
