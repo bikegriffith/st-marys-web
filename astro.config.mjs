@@ -9,8 +9,9 @@ export default defineConfig({
   site: SITE,
   output: 'static',
   trailingSlash: 'ignore',
-  // Listen on the local network too, so the dev server can be opened from a phone on the same Wi-Fi.
-  server: { host: true },
+  // Listen on the local network too, so the dev server can be opened from a phone.
+  // '.ts.net' allows Tailscale MagicDNS names (e.g. my-mac.tailnet.ts.net).
+  server: { host: true, allowedHosts: ['.ts.net'] },
   integrations: [sitemap()],
   image: {
     // Staff upload phone photos; resize them at build time.
