@@ -9,6 +9,8 @@ export default defineConfig({
   site: SITE,
   output: 'static',
   trailingSlash: 'ignore',
+  // Listen on the local network too, so the dev server can be opened from a phone on the same Wi-Fi.
+  server: { host: true },
   integrations: [sitemap()],
   image: {
     // Staff upload phone photos; resize them at build time.
