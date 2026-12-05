@@ -6,7 +6,7 @@
  * Rule: this script must NEVER fail the build. If anything goes wrong, it logs a
  * warning and leaves the last good JSON in place.
  *
- * Environment (GitHub Actions secrets / variables):
+ * Environment (Cloudflare build variables / secrets):
  *   GOOGLE_API_KEY             API key restricted to the Google Drive API
  *   DRIVE_POLICIES_FOLDER_ID   "Accreditation & Policies" folder ID
  *   DRIVE_FORMS_FOLDER_ID      "Forms" folder ID

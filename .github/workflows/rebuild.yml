@@ -1,5 +1,9 @@
-# Triggered by the "Rebuild site now" button in Pages CMS.
-# Pages CMS requires a workflow_dispatch input named "payload"; we don't use its contents.
+# The "Rebuild site now" button in Pages CMS (.pages.yml → actions) runs this workflow.
+# It asks Cloudflare to rebuild, which pulls fresh Google Drive files and calendar events.
+# Normal deploys don't use GitHub Actions: Cloudflare builds every push to main itself.
+#
+# Needs the repo secret DEPLOY_HOOK_URL (Cloudflare → Workers & Pages → st-marys-web →
+# Settings → Builds → Deploy Hooks). Pages CMS requires an input named "payload"; it's unused.
 name: Rebuild (from Pages CMS)
 
 on:
@@ -9,11 +13,14 @@ on:
         type: string
         required: true
 
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 
 jobs:
   rebuild:
-    uses: ./.github/workflows/deploy.yml
-    secrets: inherit
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger a Cloudflare build
+        run: curl --fail-with-body -sS -X POST "$DEPLOY_HOOK_URL"
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}

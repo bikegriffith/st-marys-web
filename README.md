@@ -8,7 +8,7 @@ See [`PLAN.md`](PLAN.md) for the full plan, the design system and the account se
 
 | Milestone (PLAN.md §10) | Status |
 |---|---|
-| 1. Scaffold, design system, deploy workflow | Done. Needs Cloudflare secrets to deploy |
+| 1. Scaffold, design system, deploys | Done. Needs the Cloudflare repo connection (see Deploys) |
 | 2. Homepage | Done |
 | 3. Content model + Pages CMS config | Done. Needs Pages CMS connected |
 | 4. Google Drive + Calendar data | Code done. Needs API key and folder IDs |
@@ -50,24 +50,35 @@ Images in content use the `@uploads/` alias (for example `image: "@uploads/spell
 
 ## Deploys
 
-`.github/workflows/deploy.yml` builds and deploys:
+Cloudflare builds and deploys the site itself (Workers Builds, connected to this repo). There are no deploy workflows in GitHub Actions.
 
-- on every push to `main` → production
-- on pull requests → a preview version, with the link posted as a PR comment
-- nightly at 5:00 a.m. Eastern → picks up new Drive files and calendar events
-- on demand → GitHub → Actions → Deploy → **Run workflow**, or **Rebuild site now** in Pages CMS (`rebuild.yml`)
+- **Every push to `main`** (including Pages CMS saves) → production
+- **Other branches and pull requests** → a preview version, linked from the PR
+- **Nightly at 5:00 a.m. Eastern** → a cron trigger on the Worker (`wrangler.jsonc`, `worker/index.js`) calls a deploy hook, so new Drive files and calendar events appear
+- **On demand** → **Rebuild site now** in Pages CMS (`.github/workflows/rebuild.yml` calls the same deploy hook), or Cloudflare → Workers & Pages → st-marys-web → Deployments → Retry build
 
-### Secrets and variables (GitHub → Settings → Secrets and variables → Actions)
+Build logs: Cloudflare → Workers & Pages → st-marys-web → Deployments → View build.
 
-| Name | Kind | Value |
-|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | secret | Cloudflare API token with "Edit Cloudflare Workers" |
-| `CLOUDFLARE_ACCOUNT_ID` | secret | Cloudflare account ID |
-| `GOOGLE_API_KEY` | secret | Google Cloud API key, restricted to the Drive API |
-| `DRIVE_POLICIES_FOLDER_ID` | variable | ID of the Drive folder "Accreditation & Policies" |
-| `DRIVE_FORMS_FOLDER_ID` | variable | ID of the Drive folder "Forms" |
-| `CALENDAR_ICS_URL` | variable | The school calendar's public iCal address |
-| `SITE_URL` | variable | e.g. `https://school.stmaryakron.com` |
+### One-time setup (Cloudflare → Workers & Pages → st-marys-web)
+
+1. **Create → Workers → Import a repository**, pick this repo. Production branch `main`.
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - Non-production branch deploy command: `npx wrangler versions upload`
+2. **Settings → Builds → Variables and secrets** (used by the build, to fetch Google data):
+
+   | Name | Kind | Value |
+   |---|---|---|
+   | `GOOGLE_API_KEY` | secret | Google Cloud API key, restricted to the Drive API |
+   | `DRIVE_POLICIES_FOLDER_ID` | text | ID of the Drive folder "Accreditation & Policies" |
+   | `DRIVE_FORMS_FOLDER_ID` | text | ID of the Drive folder "Forms" |
+   | `CALENDAR_ICS_URL` | text | The school calendar's public iCal address |
+   | `SITE_URL` | text | e.g. `https://school.stmaryakron.com` (defaults to that if empty) |
+
+   All are optional: without the Google values the build uses the last good copy in `src/data/cache/`.
+3. **Settings → Builds → Deploy Hooks** → create one for `main`. Copy its URL into:
+   - **Settings → Variables and Secrets** (the Worker's runtime secrets, not the build ones) as `DEPLOY_HOOK_URL`, for the nightly rebuild
+   - GitHub → Settings → Secrets and variables → Actions as `DEPLOY_HOOK_URL`, for the Pages CMS button
 
 The Drive folders must be shared "Anyone with the link can view" for the API key to read them. The build mirrors each file into `/docs/…` on the site so links keep working.
 

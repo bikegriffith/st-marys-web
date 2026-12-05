@@ -1,13 +1,18 @@
 {
-  // Cloudflare Workers, static assets only (no server code).
+  // Cloudflare Workers: static assets, plus a tiny script for the nightly rebuild.
   // https://developers.cloudflare.com/workers/static-assets/
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "st-marys-web",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
+  // Nightly at 10:00 UTC (5:00 a.m. Eastern, 6:00 a.m. during daylight time).
+  // See worker/index.js.
+  "triggers": { "crons": ["0 10 * * *"] },
   "observability": { "enabled": true }
 }

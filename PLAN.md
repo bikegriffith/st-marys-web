@@ -34,7 +34,7 @@ Create these in order. Store every password in the school's password manager (or
 | 4 | **Google Cloud project** "stmary-website" in the school's Workspace, with the Google Drive API enabled and one API key (restricted to the Drive API) **or** a service account with viewer access to the shared drive | Webmaster account, at console.cloud.google.com | Lets the build read the Drive folders | $0 at this volume |
 | 5 | **GitHub organization**, e.g. `stmaryakron` (Free plan) | Webmaster account at github.com | Holds the code. Owners: webmaster account, the builder, one tech-team member | $0 |
 | 6 | **Cloudflare account** | Webmaster account at dash.cloudflare.com | Hosting (Workers static assets) and analytics. Add the builder and one tech-team member as members | $0 (free plan) |
-| 7 | **Cloudflare API token** with "Edit Cloudflare Workers" permission, saved as GitHub secret `CLOUDFLARE_API_TOKEN` (plus `CLOUDFLARE_ACCOUNT_ID`) | Tech team or builder, by hand in both dashboards | Lets GitHub Actions deploy | $0 |
+| 7 | **Cloudflare Workers Builds** connected to the GitHub repo, plus a deploy hook (see README → Deploys) | Builder, in the Cloudflare dashboard | Cloudflare builds and deploys on every push and nightly; no Cloudflare token lives in GitHub | $0 |
 | 8 | **Pages CMS** (pagescms.org): sign in with GitHub, install its GitHub App on the repo, then invite office staff **by email** as collaborators (they do not need GitHub accounts) | Builder | Browser editor for news, pages, staff | $0 hosted version (verify), or self-host |
 | 9 | **Domain / DNS**: see decision below | Parish (current owner of stmaryakron.com) or the school | The site's address | $0 for a subdomain, ~$10–15/yr for a new domain |
 | 10 | **Google Search Console** (verify the domain) and **Google Business Profile** (claim or update) | Webmaster account | Search listing, map listing, fixing old links | $0 |
@@ -50,17 +50,17 @@ Create these in order. Store every password in the school's password manager (or
 Office staff ──► Pages CMS (browser) ──► GitHub repo (main) ──┐
 Office staff ──► Google Drive folders / Google Calendar ───────┤ read at build time
                                                                ▼
-                          GitHub Actions: build Astro ─► wrangler deploy ─► Cloudflare Workers (static assets)
-                          triggers: push to main · nightly 5:00 a.m. ET · manual "Run workflow" button
+                          Cloudflare Workers Builds: build Astro ─► wrangler deploy ─► Cloudflare Workers (static assets)
+                          triggers: push to main · nightly 5:00 a.m. ET (Worker cron → deploy hook) · "Rebuild site now" in Pages CMS
 ```
 
 - **Framework:** Astro (static output, zero client JS by default). TypeScript. No UI framework unless needed for one island (the mobile menu can be a `<details>`/`<dialog>`, no framework).
 - **Hosting:** Cloudflare Workers with static assets (Cloudflare's recommended path for new projects; Pages still works but new features land on Workers). Config is an assets-only `wrangler.jsonc` pointing at `./dist`, with `not_found_handling: "404-page"`.
-- **Deploys:** GitHub Actions, not Cloudflare's Git integration, so one workflow handles push, schedule and manual runs:
+- **Deploys:** Cloudflare's Git integration (Workers Builds), so builds, logs, secrets and rollbacks all live in the one Cloudflare account and the handover is a single account transfer. GitHub Actions scheduled workflows were rejected because GitHub disables them in a public repo after 60 days without commits, which would silently freeze the calendar and forms over a quiet summer.
   - push to `main` → build + `wrangler deploy`
-  - pull request → build + `wrangler versions upload` (preview URL posted as a PR comment)
-  - `schedule` nightly at 10:00 UTC (5:00 a.m. ET) → rebuild so new Drive files and calendar events appear
-  - `workflow_dispatch` → the tech team's "Rebuild now" button
+  - other branches / PRs → build + `wrangler versions upload` (preview URL)
+  - nightly at 10:00 UTC (5:00 a.m. ET) → a cron trigger on the site's own Worker (`worker/index.js`) POSTs to a deploy hook, so new Drive files and calendar events appear
+  - Pages CMS "Rebuild site now" → `.github/workflows/rebuild.yml` POSTs to the same deploy hook (manual workflows aren't affected by the 60-day rule)
 - **Rollback:** Cloudflare dashboard → Workers → st-mary → Deployments → roll back. Document it with screenshots in the runbook.
 - **Editor:** Pages CMS, configured with `.pages.yml` in the repo. Collaborators invited by email can edit content and media; config and collaborator management stay with GitHub users.
 - **Analytics:** Cloudflare Web Analytics (free, no cookies, so no consent banner).
@@ -76,7 +76,7 @@ Write these as Astro content loaders (or a prebuild script that writes JSON into
 
 **Failure rule:** if a Google call fails, the build must **not** fail. Use the last good JSON committed in `src/data/cache/` and log a warning. A broken nightly build must never take the site down or empty the forms list.
 
-Secrets: `GOOGLE_API_KEY` (or `GOOGLE_SERVICE_ACCOUNT_JSON`), `DRIVE_FORMS_FOLDER_ID`, `DRIVE_POLICIES_FOLDER_ID`, `CALENDAR_ICS_URL` as GitHub Actions secrets/variables. Never commit them.
+Secrets: `GOOGLE_API_KEY` (or `GOOGLE_SERVICE_ACCOUNT_JSON`), `DRIVE_FORMS_FOLDER_ID`, `DRIVE_POLICIES_FOLDER_ID`, `CALENDAR_ICS_URL` as Cloudflare build variables/secrets. Never commit them.
 
 ## 4. Repo layout
 
@@ -86,7 +86,8 @@ Secrets: `GOOGLE_API_KEY` (or `GOOGLE_SERVICE_ACCOUNT_JSON`), `DRIVE_FORMS_FOLDE
 ├─ README.md               ← how to run, deploy, roll back (for developers)
 ├─ .pages.yml              ← Pages CMS config
 ├─ wrangler.jsonc
-├─ .github/workflows/deploy.yml
+├─ worker/index.js         ← nightly rebuild (cron → deploy hook); the site itself is static
+├─ .github/workflows/rebuild.yml  ← Pages CMS "Rebuild site now" button
 ├─ design/                 ← mockup screenshots and source (reference only)
 ├─ public/                 ← favicon, logo SVG, robots.txt
 ├─ src/
@@ -184,10 +185,10 @@ Google Sites cannot set redirects. At launch, replace the old Google Site's home
 
 Each milestone ends with a PR, a preview URL, and these checks passing.
 
-1. **Scaffold.** Astro project, design tokens, fonts, layout, header/footer with mobile menu, `wrangler.jsonc`, the deploy workflow (push, PR preview, nightly, manual). *Done when* a placeholder home page deploys to a `*.workers.dev` URL from a push to `main`.
+1. **Scaffold.** Astro project, design tokens, fonts, layout, header/footer with mobile menu, `wrangler.jsonc`, Cloudflare Workers Builds (push, PR preview, nightly, manual). *Done when* a placeholder home page deploys to a `*.workers.dev` URL from a push to `main`.
 2. **Homepage.** Build every section from the mockup with static sample content. *Done when* it matches the mockup at 1440px and 390px and Lighthouse mobile scores at least 95 everywhere.
 3. **Content model + editor.** Content collections, `.pages.yml`, migrate all current Google Site text (pages, dress code, cellphone policy, supply list, parent resources, support page, staff). *Done when* a test collaborator invited by email can edit a news post in Pages CMS and see it live after the deploy.
-4. **Google data.** Drive and Calendar loaders with caching and the failure rule; Forms page; Calendar page; Accreditation page. *Done when* adding a PDF to the Drive folder and clicking "Run workflow" makes it appear, and a broken API key still produces a working site from cache.
+4. **Google data.** Drive and Calendar loaders with caching and the failure rule; Forms page; Calendar page; Accreditation page. *Done when* adding a PDF to the Drive folder and clicking "Rebuild site now" makes it appear, and a broken API key still produces a working site from cache.
 5. **Inner pages.** All pages in the site map, the 404 page and the news index/detail pages.
 6. **Polish and QA.** axe in CI, Lighthouse CI budgets, meta/OG tags and a share image, `sitemap.xml`, `robots.txt`, structured data (`School`/`EducationalOrganization` with address and phone), favicon set. Test in Chrome on a Chromebook and Safari on an iPhone.
 7. **Launch.** Custom domain, Search Console, Cloudflare Web Analytics, old site notice, parish and social links updated.
@@ -199,7 +200,7 @@ Each milestone ends with a PR, a preview URL, and these checks passing.
 - Posting news; adding or replacing a PDF; naming files
 - **Yearly rollover checklist (each August):** settings enrollment year, supply list, calendar for the new year, handbook PDF, staff changes, archive last year's news
 - **Each November:** upload the new October enrollment count PDF (ORC 3301.164)
-- Rebuild now (GitHub → Actions → Deploy → Run workflow)
+- Rebuild now (Pages CMS → Rebuild site now)
 - Roll back a bad deploy (Cloudflare → Workers → Deployments)
 - Adding or removing an editor (Pages CMS collaborators); removing someone's access to Drive, GitHub and Cloudflare when they leave
 - Who to call: domain/DNS (parish vendor), code (builder)
