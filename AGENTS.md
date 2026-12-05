@@ -22,7 +22,7 @@ npm run check     # astro check, must report 0 errors
 - **Images** in content use the `@uploads/` alias (`image: "@uploads/photo.jpg"`) and are resized at build time with `astro:assets`. News posts have an optional `image` + `imageAlt` and an optional `gallery` list.
 - **Inner pages** render through `src/pages/[...slug].astro`. Nested pages (e.g. `about/principal.md`) get a "More in this section" list automatically.
 - **Navigation** is `mainNav` in `src/lib/site.ts`. Items can have `children`, which show as a dropdown.
-- **Design tokens** live in `src/styles/global.css`. The approved mockup is in `design/`.
+- **Design tokens** live in `src/styles/global.css`.
 
 ## Rules
 

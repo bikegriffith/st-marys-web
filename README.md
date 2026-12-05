@@ -44,7 +44,6 @@ npm run check    # type-check
 | `src/assets/uploads/` | Photos (resized automatically when the site is built) | (uploads) |
 | `.pages.yml` | What Pages CMS lets staff edit | — |
 | `src/styles/global.css` | Colors, fonts and spacing | — |
-| `design/` | The approved homepage mockup (reference only) | — |
 
 ## Deploys
 
