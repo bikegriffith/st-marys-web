@@ -2,15 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import DocList from '../components/DocList.astro';
-import { allDocGroups, documents, settings, telHref } from '../lib/site';
+import { allDocGroups, settings, telHref } from '../lib/site';
 const groups = allDocGroups();
 ---
 <BaseLayout title="Forms & documents" description="Download St. Mary Catholic School forms, the supply list, handbook and required policies.">
   <PageHeader title="Forms & documents" eyebrow="Families" summary="Download, print and return forms to the school office unless the form says otherwise." />
   <div class="container section">
-    {documents.sample && (
-      <p class="todo-note">These are sample entries. Once the school's Google Drive folders are connected, this list updates automatically every night.</p>
-    )}
     <div class="groups">
       {groups.map((g) => (
         <section class="group" aria-labelledby={`g-${g.slug}`}>

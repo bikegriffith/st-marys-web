@@ -1,8 +1,8 @@
 import settings from '../content/settings.json';
-import documentsData from '../data/cache/documents.json';
-import calendarData from '../data/cache/calendar.json';
+import documentsData from '../content/documents.json';
+import calendarData from '../content/calendar.json';
 import type { ImageMetadata } from 'astro';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export { settings };
@@ -66,23 +66,29 @@ export function activeAlert() {
 }
 
 // ---------- Calendar ----------
+// Edited in Pages CMS (src/content/calendar.json). Every event is all-day; times go in the note.
 export type CalendarEvent = {
   title: string;
-  start: string; // YYYY-MM-DD (all-day) or ISO date-time
-  end?: string;
-  allDay: boolean;
+  start: string; // YYYY-MM-DD
+  end?: string; // YYYY-MM-DD, last day (inclusive) of a multi-day event
   note?: string;
 };
 
 const TZ = 'America/New_York';
 
+/** Anchor a YYYY-MM-DD date at noon Eastern so the day never shifts. */
+export function dayDate(ymd: string): Date {
+  return new Date(`${ymd}T12:00:00-05:00`);
+}
+
 export function eventDate(e: CalendarEvent): Date {
-  // All-day events: anchor at noon Eastern so the day never shifts.
-  return e.allDay ? new Date(`${e.start}T12:00:00-05:00`) : new Date(e.start);
+  return dayDate(e.start);
 }
 
 export function allEvents(): CalendarEvent[] {
-  return [...(calendarData.events as CalendarEvent[])].sort(
+  return [...(calendarData.events as CalendarEvent[])]
+    .filter((e) => e.title && e.start)
+    .sort(
     (a, b) => eventDate(a).getTime() - eventDate(b).getTime(),
   );
 }
@@ -90,7 +96,7 @@ export function allEvents(): CalendarEvent[] {
 export function upcomingEvents(limit = 4, from = new Date()): CalendarEvent[] {
   const startOfToday = new Date(from.toLocaleDateString('en-CA', { timeZone: TZ }) + 'T00:00:00-05:00');
   return allEvents()
-    .filter((e) => eventDate(e) >= startOfToday)
+    .filter((e) => dayDate(e.end || e.start) >= startOfToday)
     .slice(0, limit);
 }
 
@@ -102,41 +108,60 @@ export const fmt = {
   long: (d: Date) =>
     d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: TZ }),
   medium: (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ }),
-  time: (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ }),
   /** For dates without a time (news posts): format in UTC so the day never shifts. */
   dateOnly: (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
   shortMonthYear: (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: TZ }),
 };
 
-export const calendarMeta = { source: calendarData.source, fetchedAt: calendarData.fetchedAt, icsUrl: calendarData.icsUrl };
 
-// ---------- Documents (Google Drive) ----------
-export type DocItem = { title: string; href: string; driveUrl?: string; type: string; modified: string; sizeKb?: number };
+
+// ---------- Documents ----------
+// Edited in Pages CMS (src/content/documents.json); files are uploaded to public/docs.
+export type DocItem = { title: string; href: string; type: string; modified?: string; sizeKb?: number };
 export type DocGroup = { folder: string; slug: string; description?: string; items: DocItem[] };
 
-export const documents = documentsData as { sample: boolean; fetchedAt: string; groups: DocGroup[] };
+type DocEntry = { title: string; file: string; category: string; updated?: string };
 
-/**
- * Mirrored files live in public/docs. If a build could not download them (Drive was down),
- * fall back to the Drive link so nothing 404s.
- */
-function withWorkingHref(d: DocItem): DocItem {
-  if (d.href.startsWith('/docs/') && !existsSync(join(process.cwd(), 'public', d.href)) && d.driveUrl) {
-    return { ...d, href: d.driveUrl };
-  }
-  return d;
-}
+export const DOC_CATEGORIES = [
+  {
+    folder: 'Accreditation & Policies',
+    slug: 'policies',
+    description: 'Documents Ohio requires us to post, plus school-wide policies.',
+  },
+  {
+    folder: 'Forms',
+    slug: 'forms',
+    description: 'Download, print and return to the school office unless the form says otherwise.',
+  },
+] as const;
 
-export function docGroup(slug: string): DocGroup | undefined {
-  const g = documents.groups.find((x) => x.slug === slug);
-  return g ? { ...g, items: g.items.map(withWorkingHref) } : undefined;
+const TYPE_LABEL: Record<string, string> = {
+  pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel', jpg: 'Image', jpeg: 'Image', png: 'Image',
+};
+
+function toDocItem(d: DocEntry): DocItem {
+  const ext = d.file.split('.').pop()?.toLowerCase() ?? '';
+  const local = join(process.cwd(), 'public', d.file);
+  const sizeKb = existsSync(local) ? Math.round(statSync(local).size / 1024) : undefined;
+  return { title: d.title, href: d.file, type: TYPE_LABEL[ext] ?? ext.toUpperCase(), modified: d.updated, sizeKb };
 }
 
 export function allDocGroups(): DocGroup[] {
-  return documents.groups.map((g) => ({ ...g, items: g.items.map(withWorkingHref) }));
+  const entries = (documentsData.documents as DocEntry[]).filter((d) => d.title && d.file);
+  return DOC_CATEGORIES.map((c) => ({
+    ...c,
+    items: entries
+      .filter((d) => d.category === c.folder)
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map(toDocItem),
+  }));
+}
+
+export function docGroup(slug: string): DocGroup | undefined {
+  return allDocGroups().find((g) => g.slug === slug);
 }
 
 export function docMeta(d: DocItem): string {
-  const when = d.modified ? fmt.shortMonthYear(new Date(d.modified)) : '';
+  const when = d.modified ? fmt.shortMonthYear(dayDate(d.modified)) : '';
   return [d.type, when].filter(Boolean).join(' · ');
 }

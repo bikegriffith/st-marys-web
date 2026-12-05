@@ -1,9 +1,20 @@
 # Pages CMS configuration: https://pagescms.org/docs/configuration/
 # Office staff edit everything below in the browser. Nothing else in the repo is editable there.
+# Every save is a commit to main; Cloudflare rebuilds the site in about 2 minutes.
 
 media:
-  input: src/assets/uploads
-  output: "@uploads"
+  # Photos are resized for the web at build time, and shrunk in the repo after upload
+  # (.github/workflows/shrink-photos.yml).
+  - name: photos
+    label: Photos
+    input: src/assets/uploads
+    output: "@uploads"
+    extensions: [jpg, jpeg, png, webp]
+  - name: documents
+    label: Documents
+    input: public/docs
+    output: /docs
+    extensions: [pdf, doc, docx, xls, xlsx]
 
 content:
   - name: news
@@ -25,8 +36,13 @@ content:
         default: Announcements
         options:
           values: [Faith, Academics, Community, Athletics, Announcements]
-      - { name: image, label: Photo (optional), type: image, description: "Only use photos of students who have a signed photo release." }
+      - { name: image, label: Photo (optional), type: image, options: { media: photos }, description: "Only use photos of students who have a signed photo release." }
       - { name: imageAlt, label: Photo description, type: string, description: "Required with a photo. Describe the photo in one sentence for people who use screen readers, e.g. 'Second graders planting tulips in the courtyard'." }
+      - name: gallery
+        label: More photos (gallery)
+        type: image
+        description: "Select or upload several photos at once. They appear as a gallery under the story. Only use photos of students who have a signed photo release."
+        options: { media: photos, multiple: { max: 40 }, unique: true }
       - { name: summary, label: Short summary, type: text, required: true, description: "One or two sentences (160 characters max). Shown on the home page." }
       - { name: draft, label: Hide this story (draft), type: boolean, default: false }
       - { name: body, label: Story, type: rich-text }
@@ -69,6 +85,44 @@ content:
       - { name: photoAlt, label: Photo description, type: string }
       - { name: email, label: Email (optional), type: string }
       - { name: order, label: Sort order (lower shows first), type: number, default: 100 }
+
+  - name: calendar
+    label: Calendar
+    type: file
+    path: src/content/calendar.json
+    fields:
+      - name: events
+        label: Dates
+        description: "Order doesn't matter; the website sorts by date. Families who added the calendar to their phones get changes automatically."
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.start} · {fields.title}" } }
+        fields:
+          - { name: start, label: Date, type: date, required: true }
+          - { name: end, label: Last day (only for multi-day events like breaks), type: date }
+          - { name: title, label: What, type: string, required: true, description: "e.g. 'No School' or 'Report cards distributed'" }
+          - { name: note, label: Details (optional), type: string, description: "e.g. '6:00 p.m.' or 'Teacher Records Day'" }
+
+  - name: documents
+    label: Forms & documents
+    type: file
+    path: src/content/documents.json
+    fields:
+      - name: documents
+        label: Documents
+        description: "To replace a form, open it and upload the new file. The Forms page and the Accreditation page list these automatically."
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.category} · {fields.title}" } }
+        fields:
+          - { name: title, label: Title, type: string, required: true, description: "As it should appear on the website, e.g. 'Field trip permission slip'" }
+          - name: category
+            label: Where it appears
+            type: select
+            required: true
+            default: Forms
+            options:
+              values: [Forms, Accreditation & Policies]
+          - { name: file, label: File, type: file, required: true, options: { media: documents } }
+          - { name: updated, label: Last updated (optional), type: date }
 
   - name: home
     label: Home page
@@ -168,8 +222,3 @@ content:
           - { name: apply, label: Application form, type: string }
           - { name: give, label: Online giving page, type: string }
       - { name: nondiscrimination, label: Nondiscrimination statement, type: text }
-
-actions:
-  - name: rebuild
-    label: Rebuild site now
-    workflow: rebuild.yml

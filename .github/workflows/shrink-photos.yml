@@ -1,0 +1,41 @@
+# Shrinks photos uploaded through Pages CMS (see scripts/shrink-photos.mjs) and commits
+# the smaller copies back to main. Runs only when photos change, not on a schedule.
+name: Shrink uploaded photos
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/assets/uploads/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: shrink-photos
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  shrink:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Only sharp is needed, so skip installing the whole site.
+      - run: npm install --no-save --no-package-lock sharp@$(node -p "require('./package.json').dependencies.sharp")
+
+      - run: node scripts/shrink-photos.mjs
+
+      - name: Commit smaller photos
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Shrink uploaded photos"
+          git pull --rebase
+          git push

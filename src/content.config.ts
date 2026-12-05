@@ -13,6 +13,8 @@ const news = defineCollection({
         // Optional: stories without a photo get a plain branded card.
         image: image().optional(),
         imageAlt: z.string().optional(),
+        // Extra photos shown as a gallery under the story.
+        gallery: z.array(image()).optional(),
         summary: z.string().max(160),
         draft: z.boolean().default(false),
       })

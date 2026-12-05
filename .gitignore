@@ -6,6 +6,4 @@ dist/
 .env.*
 !.env.example
 .DS_Store
-# Files mirrored from Google Drive at build time
-public/docs/
 wrangler.log

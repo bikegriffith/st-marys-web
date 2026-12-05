@@ -5,16 +5,13 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "fetch-data": "node scripts/fetch-google-data.mjs",
-    "build": "npm run fetch-data && astro build",
-    "build:offline": "astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14",
-    "node-ical": "^0.27.7",
     "sharp": "^0.35.6"
   },
   "devDependencies": {

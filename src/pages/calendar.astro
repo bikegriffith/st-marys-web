@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import DateList from '../components/DateList.astro';
-import { allEvents, eventDate, fmt, upcomingEvents, calendarMeta, settings, type CalendarEvent } from '../lib/site';
+import { allEvents, eventDate, fmt, upcomingEvents, settings, type CalendarEvent } from '../lib/site';
 
 const upcoming = upcomingEvents(6);
 const byMonth = new Map<string, CalendarEvent[]>();
@@ -10,11 +10,14 @@ for (const e of allEvents()) {
   const key = fmt.monthYear(eventDate(e));
   byMonth.set(key, [...(byMonth.get(key) ?? []), e]);
 }
-const webcal = calendarMeta.icsUrl ? calendarMeta.icsUrl.replace(/^https?:/, 'webcal:') : '';
 ---
 <BaseLayout title="Calendar" description={`St. Mary Catholic School ${settings.currentSchoolYear} calendar: holidays, days off, report cards and events.`}>
   <PageHeader title={`${settings.currentSchoolYear} school calendar`} eyebrow="Calendar" summary="Days off, report cards and events. Dates can change, so check back often.">
-    {webcal && <div class="cta-row"><a class="btn-outline" href={webcal}>Add to my phone's calendar</a></div>}
+    <div class="cta-row"><a class="btn-outline" href="/calendar.ics" data-subscribe>Add to my phone's calendar</a></div>
+    <script is:inline>
+      // webcal:// makes phones subscribe (and stay updated) instead of importing a one-time copy.
+      document.querySelectorAll('[data-subscribe]').forEach((a) => { a.href = `webcal://${location.host}/calendar.ics`; });
+    </script>
   </PageHeader>
   <div class="container section layout">
     <section class="upcoming" aria-labelledby="up">

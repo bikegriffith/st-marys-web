@@ -18,7 +18,7 @@ The job: replace it with a fast, elegant, accessible site that costs about $0 a 
 
 1. Ongoing cost of about $0/month (a domain at most).
 2. Everything a non-builder does must work in a Chromebook browser. No local tools, no terminal.
-3. Content the school updates often lives in Google Workspace, which they already use on the stmaryakron.com domain ("Google in, website out").
+3. One place to edit everything. Office staff change news, photos, pages, staff, the calendar and forms in Pages CMS; nothing else has to be kept in sync. (An earlier plan pulled the calendar and forms from Google Drive and Google Calendar. It was dropped because it needed an API key, publicly shared folders and a nightly rebuild that could fail silently.)
 4. Meet WCAG 2.2 AA. Lighthouse should score at least 95 on every category, on mobile.
 5. Everything is owned by school accounts, with at least two admins. No single person holds the only keys.
 
@@ -29,15 +29,12 @@ Create these in order. Store every password in the school's password manager (or
 | # | Account | Who creates it | Purpose | Cost |
 |---|---------|----------------|---------|------|
 | 1 | **Shared Google account**, e.g. `webmaster@stmaryakron.com`, inside the school's Google Workspace | The school's Google Workspace admin | Owns every other account below, so nothing is tied to one person's email | $0 (Google Workspace for Education) or one license |
-| 2 | **Google shared drive "Website"** with folders `Forms`, `Accreditation & Policies`, `Photos` | Workspace admin, from the webmaster account | The office drops PDFs and photos here; the site lists them | $0 |
-| 3 | **Public Google Calendar "St. Mary School Calendar"** | Office, from the webmaster account | Source for "Upcoming dates" and the calendar page | $0 |
-| 4 | **Google Cloud project** "stmary-website" in the school's Workspace, with the Google Drive API enabled and one API key (restricted to the Drive API) **or** a service account with viewer access to the shared drive | Webmaster account, at console.cloud.google.com | Lets the build read the Drive folders | $0 at this volume |
-| 5 | **GitHub organization**, e.g. `stmaryakron` (Free plan) | Webmaster account at github.com | Holds the code. Owners: webmaster account, the builder, one tech-team member | $0 |
-| 6 | **Cloudflare account** | Webmaster account at dash.cloudflare.com | Hosting (Workers static assets) and analytics. Add the builder and one tech-team member as members | $0 (free plan) |
-| 7 | **Cloudflare Workers Builds** connected to the GitHub repo, plus a deploy hook (see README → Deploys) | Builder, in the Cloudflare dashboard | Cloudflare builds and deploys on every push and nightly; no Cloudflare token lives in GitHub | $0 |
-| 8 | **Pages CMS** (pagescms.org): sign in with GitHub, install its GitHub App on the repo, then invite office staff **by email** as collaborators (they do not need GitHub accounts) | Builder | Browser editor for news, pages, staff | $0 hosted version (verify), or self-host |
-| 9 | **Domain / DNS**: see decision below | Parish (current owner of stmaryakron.com) or the school | The site's address | $0 for a subdomain, ~$10–15/yr for a new domain |
-| 10 | **Google Search Console** (verify the domain) and **Google Business Profile** (claim or update) | Webmaster account | Search listing, map listing, fixing old links | $0 |
+| 2 | **GitHub organization**, e.g. `stmaryakron` (Free plan) | Webmaster account at github.com | Holds the code. Owners: webmaster account, the builder, one tech-team member | $0 |
+| 3 | **Cloudflare account** | Webmaster account at dash.cloudflare.com | Hosting (Workers static assets) and analytics. Add the builder and one tech-team member as members | $0 (free plan) |
+| 4 | **Cloudflare Workers Builds** connected to the GitHub repo (see README → Deploys) | Builder, in the Cloudflare dashboard | Cloudflare builds and deploys on every push; no tokens or secrets live in GitHub | $0 |
+| 5 | **Pages CMS** (pagescms.org): sign in with GitHub, install its GitHub App on the repo, then invite office staff **by email** as collaborators (they do not need GitHub accounts) | Builder | Browser editor for news, pages, staff | $0 hosted version (verify), or self-host |
+| 6 | **Domain / DNS**: see decision below | Parish (current owner of stmaryakron.com) or the school | The site's address | $0 for a subdomain, ~$10–15/yr for a new domain |
+| 7 | **Google Search Console** (verify the domain) and **Google Business Profile** (claim or update) | Webmaster account | Search listing, map listing, fixing old links | $0 |
 
 **Domain decision (needs an answer before launch):** stmaryakron.com appears to be controlled by the parish and its website vendor.
 
@@ -47,36 +44,26 @@ Create these in order. Store every password in the school's password manager (or
 ## 3. Architecture
 
 ```
-Office staff ──► Pages CMS (browser) ──► GitHub repo (main) ──┐
-Office staff ──► Google Drive folders / Google Calendar ───────┤ read at build time
-                                                               ▼
-                          Cloudflare Workers Builds: build Astro ─► wrangler deploy ─► Cloudflare Workers (static assets)
-                          triggers: push to main · nightly 5:00 a.m. ET (Worker cron → deploy hook) · "Rebuild site now" in Pages CMS
+Office staff ──► Pages CMS (browser) ──► GitHub repo (main) ──► Cloudflare Workers Builds ──► Cloudflare Workers (static assets)
+                 news, photos, pages,      every save is            build Astro, wrangler deploy
+                 staff, calendar, forms    a commit                 (about 2 minutes, nothing scheduled)
 ```
 
 - **Framework:** Astro (static output, zero client JS by default). TypeScript. No UI framework unless needed for one island (the mobile menu can be a `<details>`/`<dialog>`, no framework).
 - **Hosting:** Cloudflare Workers with static assets (Cloudflare's recommended path for new projects; Pages still works but new features land on Workers). Config is an assets-only `wrangler.jsonc` pointing at `./dist`, with `not_found_handling: "404-page"`.
-- **Deploys:** Cloudflare's Git integration (Workers Builds), so builds, logs, secrets and rollbacks all live in the one Cloudflare account and the handover is a single account transfer. GitHub Actions scheduled workflows were rejected because GitHub disables them in a public repo after 60 days without commits, which would silently freeze the calendar and forms over a quiet summer.
+- **Deploys:** Cloudflare's Git integration (Workers Builds), so builds, logs and rollbacks all live in the one Cloudflare account and the handover is a single account transfer. Because all content is in the repo, every change is a push; there is no scheduled rebuild to fail or be disabled.
   - push to `main` → build + `wrangler deploy`
   - other branches / PRs → build + `wrangler versions upload` (preview URL)
-  - nightly at 10:00 UTC (5:00 a.m. ET) → a cron trigger on the site's own Worker (`worker/index.js`) POSTs to a deploy hook, so new Drive files and calendar events appear
-  - Pages CMS "Rebuild site now" → `.github/workflows/rebuild.yml` POSTs to the same deploy hook (manual workflows aren't affected by the 60-day rule)
+- **Photos:** uploaded through Pages CMS into `src/assets/uploads`. `.github/workflows/shrink-photos.yml` runs only when photos change: it caps them at 2400px, strips location data and commits the smaller files, so the repo grows slowly. Pages are served resized copies made at build time.
 - **Rollback:** Cloudflare dashboard → Workers → st-mary → Deployments → roll back. Document it with screenshots in the runbook.
 - **Editor:** Pages CMS, configured with `.pages.yml` in the repo. Collaborators invited by email can edit content and media; config and collaborator management stay with GitHub users.
 - **Analytics:** Cloudflare Web Analytics (free, no cookies, so no consent banner).
 - **No server, no database, no contact form backend.** Forms that collect data are Google Forms, linked or embedded.
 
-### Build-time data from Google
+### Calendar and documents
 
-Write these as Astro content loaders (or a prebuild script that writes JSON into `src/data/`):
-
-1. **Drive documents** (`Forms`, `Accreditation & Policies` folders): list files with the Drive API v3 (`files.list`, `q: '<folderId>' in parents and trashed = false`, fields `id, name, mimeType, modifiedTime, webViewLink, size`). Show each as a row: a clean title (from the filename, with the extension and any leading `YYYY-MM-DD` stripped), file type, and "Updated Mon YYYY". Link to the Drive viewer, or mirror the PDF into `dist/docs/` so links survive Drive permission changes. **Pick mirroring if build time allows; it is more robust.**
-2. **Calendar**: fetch the public calendar's iCal feed, parse it with `node-ical` or similar, and expose events for the next 60 days plus the full school year.
-3. **Photos** (optional, phase 2): an album from the `Photos` folder, resized at build with `astro:assets`/sharp.
-
-**Failure rule:** if a Google call fails, the build must **not** fail. Use the last good JSON committed in `src/data/cache/` and log a warning. A broken nightly build must never take the site down or empty the forms list.
-
-Secrets: `GOOGLE_API_KEY` (or `GOOGLE_SERVICE_ACCOUNT_JSON`), `DRIVE_FORMS_FOLDER_ID`, `DRIVE_POLICIES_FOLDER_ID`, `CALENDAR_ICS_URL` as Cloudflare build variables/secrets. Never commit them.
+- **Calendar** (`src/content/calendar.json`): a list of all-day dates (date, optional last day, title, optional note) edited in Pages CMS. The build also publishes `/calendar.ics`, which families can subscribe to on their phones.
+- **Documents** (`src/content/documents.json`): title, category (Forms or Accreditation & Policies), uploaded file (stored in `public/docs`) and an optional "last updated" date. The Forms and Accreditation pages list them.
 
 ## 4. Repo layout
 
@@ -86,8 +73,7 @@ Secrets: `GOOGLE_API_KEY` (or `GOOGLE_SERVICE_ACCOUNT_JSON`), `DRIVE_FORMS_FOLDE
 ├─ README.md               ← how to run, deploy, roll back (for developers)
 ├─ .pages.yml              ← Pages CMS config
 ├─ wrangler.jsonc
-├─ worker/index.js         ← nightly rebuild (cron → deploy hook); the site itself is static
-├─ .github/workflows/rebuild.yml  ← Pages CMS "Rebuild site now" button
+├─ .github/workflows/shrink-photos.yml  ← shrinks uploaded photos (runs only on photo uploads)
 ├─ design/                 ← mockup screenshots and source (reference only)
 ├─ public/                 ← favicon, logo SVG, robots.txt
 ├─ src/
@@ -95,22 +81,22 @@ Secrets: `GOOGLE_API_KEY` (or `GOOGLE_SERVICE_ACCOUNT_JSON`), `DRIVE_FORMS_FOLDE
 │  │  ├─ news/             ← one .md per story (title, date, tag, image, summary, body)
 │  │  ├─ pages/            ← About, Admissions, Tuition, etc. (Markdown + frontmatter)
 │  │  ├─ staff/            ← one entry per person (name, role, grade, photo, email)
+│  │  ├─ calendar.json     ← school calendar
+│  │  ├─ documents.json    ← forms and policies (files in public/docs)
 │  │  └─ settings.json     ← school-wide facts: phone, email, hours, address, enrollment year, alert banner
-│  ├─ data/cache/          ← last good Drive/Calendar JSON
-│  ├─ loaders/             ← drive.ts, calendar.ts
 │  ├─ components/
 │  ├─ layouts/
 │  └─ pages/
 └─ docs/runbook.md         ← source for the tech team's Google Doc runbook
 ```
 
-Everything a non-developer changes lives in `src/content/` (through Pages CMS) or in Google. They never touch anything else.
+Everything a non-developer changes lives in `src/content/`, `src/assets/uploads/` and `public/docs/`, all through Pages CMS. They never touch anything else.
 
 ## 5. Site map
 
 | Page | Contents | Content source |
 |------|----------|----------------|
-| **Home** | As in the mockup (section 6) | settings, news, calendar, Drive |
+| **Home** | As in the mockup (section 6) | settings, news, calendar, documents |
 | **About** | History (since 1887), mission, faith life, Diocese of Cleveland, accreditation | pages |
 | ↳ Principal's welcome | Letter and photo | pages |
 | ↳ Faculty & staff | Grid by grade and role | staff |
@@ -118,8 +104,8 @@ Everything a non-developer changes lives in `src/content/` (through Pages CMS) o
 | ↳ Tuition & assistance | EdChoice, diocesan aid, transportation | pages |
 | **Families** | Dress code, cellphone policy, supply list, lunch, Google Classroom help, parent resources (current 211/988/Catholic Charities links) | pages |
 | **Calendar** | Upcoming list plus full year, with a "Subscribe" link (iCal) | Calendar |
-| **Forms & documents** | Searchable list grouped by folder | Drive |
-| **Accreditation & policies** | Required Ohio postings (section 7), handbook, nondiscrimination | Drive + pages |
+| **Forms & documents** | List grouped by category | documents |
+| **Accreditation & policies** | Required Ohio postings (section 7), handbook, nondiscrimination | documents + pages |
 | **News** | Index plus one page per story | news |
 | **Support Us** | St. Mary Urban Education Endowment Fund at the Akron Community Foundation, ways to give | pages |
 | **Contact** | Address, map link, phone, email, hours | settings |
@@ -164,14 +150,14 @@ The mockup is in `design/` (desktop and mobile screenshots plus the source `home
 
 ## 7. Compliance and accreditation requirements
 
-- **Ohio Revised Code 3301.164** requires a chartered nonpublic school to post on its website (1) its enrollment count as of late October of the current school year and (2) its criminal background check policy for staff and volunteers with direct contact with students. Both must be linked from the homepage's "Accreditation & policies" block and from the Accreditation page, and come from the `Accreditation & Policies` Drive folder.
+- **Ohio Revised Code 3301.164** requires a chartered nonpublic school to post on its website (1) its enrollment count as of late October of the current school year and (2) its criminal background check policy for staff and volunteers with direct contact with students. Both must be linked from the homepage's "Accreditation & policies" block and from the Accreditation page, and are uploaded in Pages CMS under Forms & documents with the category "Accreditation & Policies".
 - Accreditation is through the Ohio Catholic School Accrediting Association (OCSAA). Its reporting happens on OCSAA's own portal, not on the website, but keep the Accreditation page's wording current.
 - A nondiscrimination statement goes in the footer of every page. **Use the school's adopted wording; the mockup's text is a placeholder.**
 - Accessibility: WCAG 2.2 AA. Real alt text on every content image (make the alt field required in Pages CMS), visible focus states, 44px touch targets, a skip link, landmarks, one `<h1>` per page, sufficient contrast. Run axe in CI.
 
 ## 8. Pages CMS configuration (`.pages.yml`)
 
-- **News** collection: title, date, tag (Faith / Academics / Community / Athletics / Announcements), image (required), image alt (required), summary (max 160 characters), body. Filename `{year}-{month}-{day}-{primary}`.
+- **News** collection: title, date, tag (Faith / Academics / Community / Athletics / Announcements), image (optional), image alt (required with an image), photo gallery (optional, up to 40 photos), summary (max 160 characters), body. Filename `{year}-{month}-{day}-{primary}`.
 - **Pages** collection: title, summary, hero image + alt (optional), body.
 - **Staff** collection: name, role, grade/department, photo + alt, email (optional), sort order.
 - **Settings** single file: phone, email, office hours, school-day start, enrollment year label (e.g. "2027–28"), alert banner (enabled, message, link, expires).
@@ -185,10 +171,10 @@ Google Sites cannot set redirects. At launch, replace the old Google Site's home
 
 Each milestone ends with a PR, a preview URL, and these checks passing.
 
-1. **Scaffold.** Astro project, design tokens, fonts, layout, header/footer with mobile menu, `wrangler.jsonc`, Cloudflare Workers Builds (push, PR preview, nightly, manual). *Done when* a placeholder home page deploys to a `*.workers.dev` URL from a push to `main`.
+1. **Scaffold.** Astro project, design tokens, fonts, layout, header/footer with mobile menu, `wrangler.jsonc`, Cloudflare Workers Builds (push, PR preview). *Done when* a placeholder home page deploys to a `*.workers.dev` URL from a push to `main`.
 2. **Homepage.** Build every section from the mockup with static sample content. *Done when* it matches the mockup at 1440px and 390px and Lighthouse mobile scores at least 95 everywhere.
 3. **Content model + editor.** Content collections, `.pages.yml`, migrate all current Google Site text (pages, dress code, cellphone policy, supply list, parent resources, support page, staff). *Done when* a test collaborator invited by email can edit a news post in Pages CMS and see it live after the deploy.
-4. **Google data.** Drive and Calendar loaders with caching and the failure rule; Forms page; Calendar page; Accreditation page. *Done when* adding a PDF to the Drive folder and clicking "Rebuild site now" makes it appear, and a broken API key still produces a working site from cache.
+4. **Calendar and documents.** Calendar and documents edited in Pages CMS; Forms page; Calendar page with a subscribable feed; Accreditation page. *Done when* uploading a PDF in Pages CMS makes it appear on the Forms page after the deploy.
 5. **Inner pages.** All pages in the site map, the 404 page and the news index/detail pages.
 6. **Polish and QA.** axe in CI, Lighthouse CI budgets, meta/OG tags and a share image, `sitemap.xml`, `robots.txt`, structured data (`School`/`EducationalOrganization` with address and phone), favicon set. Test in Chrome on a Chromebook and Safari on an iPhone.
 7. **Launch.** Custom domain, Search Console, Cloudflare Web Analytics, old site notice, parish and social links updated.
@@ -196,13 +182,12 @@ Each milestone ends with a PR, a preview URL, and these checks passing.
 
 ## 11. Runbook topics (for `docs/runbook.md` → Google Doc)
 
-- Where each kind of content lives (table: Pages CMS / Drive folder / Calendar)
+- Where each kind of content lives (all in Pages CMS)
 - Posting news; adding or replacing a PDF; naming files
 - **Yearly rollover checklist (each August):** settings enrollment year, supply list, calendar for the new year, handbook PDF, staff changes, archive last year's news
 - **Each November:** upload the new October enrollment count PDF (ORC 3301.164)
-- Rebuild now (Pages CMS → Rebuild site now)
 - Roll back a bad deploy (Cloudflare → Workers → Deployments)
-- Adding or removing an editor (Pages CMS collaborators); removing someone's access to Drive, GitHub and Cloudflare when they leave
+- Adding or removing an editor (Pages CMS collaborators); removing someone's access to Pages CMS, GitHub and Cloudflare when they leave
 - Who to call: domain/DNS (parish vendor), code (builder)
 
 ## 12. Open questions for the school
@@ -220,5 +205,4 @@ Each milestone ends with a PR, a preview URL, and these checks passing.
 - Work milestone by milestone. Open one PR per milestone and include the preview URL and Lighthouse/axe results in the PR description.
 - Do not create accounts, enter credentials or add secrets. Ask the human to do that (section 2) and to tell you the IDs you need.
 - Keep dependencies minimal; prefer platform features over libraries. Pin versions.
-- Never let a Google API failure fail the build (section 3).
 - Write copy in plain, warm language at about an 8th-grade reading level. Do not invent facts about the school; use `TODO(school):` comments and list them in the PR.
