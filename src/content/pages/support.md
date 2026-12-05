@@ -8,13 +8,13 @@ order: 6
 
 No child is turned away from St. Mary for financial reasons. Most of our families live at or below the federal poverty level, and most of our students are not Catholic, which makes St. Mary an ecumenical school in the Catholic tradition. EdChoice scholarships cover tuition for most students, but they don't fund the extras that make a school great: science, technology, the arts, physical education, learning resources and the building itself.
 
-## The St. Mary endowment fund
+## The St. Mary Urban Education Endowment Fund
 
-In 2012, supporters of the school formed the **St. Mary Urban Education Initiative, Inc.** to help inner-city Akron children escape poverty through a quality K–8 education at St. Mary. That year it established an endowment fund at the **Akron Community Foundation**. Each year, part of the fund's income supports tuition, programs and capital needs at St. Mary. The fund is legally independent of the Catholic Diocese of Cleveland, and gifts are tax-deductible.
+In 2012, supporters of the school formed the **St. Mary Urban Education Initiative, Inc.** to help inner-city Akron children escape poverty through a quality K–8 education at St. Mary. That year it established the **St. Mary Urban Education Endowment Fund** at the **Akron Community Foundation**. Each year, part of the fund's income supports tuition, programs and capital needs at St. Mary. The fund is legally independent of the Catholic Diocese of Cleveland, and gifts are tax-deductible.
 
 The fund has grown from an initial $5,000 to about $1.2 million in ten years. Our goal is to reach $2 million.
 
-**To give:** mail a check or credit card gift to the Akron Community Foundation, 345 W. Cedar St., Akron, OH 44307, noting the St. Mary endowment fund. Call the school office at 330-253-1233 for a donation form.
+**To give:** mail a check payable to the Akron Community Foundation (write "St. Mary Urban Education Endowment Fund" in the memo line), or a credit card gift, to the Akron Community Foundation, 345 W. Cedar St., Akron, OH 44307. One-time gifts and pledges paid over up to three years are welcome. Print the [donation form](/docs/st-mary-endowment-donation-form.pdf) and include it with your gift.
 
 - **Gifts of stock:** Steve Schloenbach, VP and CFO, Akron Community Foundation, 330-436-5621
 - **Planned gifts:** Margaret Medzie, VP and Chief Development Officer, Akron Community Foundation, 330-436-5610

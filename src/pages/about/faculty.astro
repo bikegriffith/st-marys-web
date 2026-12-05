@@ -19,7 +19,9 @@ const groups = ['Administration', 'Teachers', 'Support staff'] as const;
           <ul class="people" role="list">
             {people.map((p) => (
               <li>
-                {p.data.photo && <Image src={p.data.photo} alt={p.data.photoAlt ?? ''} width={320} height={400} fit="cover" class="photo" />}
+                {p.data.photo
+                  ? <Image src={p.data.photo} alt={p.data.photoAlt ?? ''} width={320} height={400} fit="cover" class="photo" />
+                  : <div class="photo" aria-hidden="true"></div>}
                 <p class="name">{p.data.role === 'Principal' ? <a href="/about/principal">{p.data.name}</a> : p.data.name}</p>
                 <p class="role">{p.data.role}</p>
                 {p.data.email && <a href={`mailto:${p.data.email}`}>{p.data.email}</a>}
@@ -35,8 +37,8 @@ const groups = ['Administration', 'Teachers', 'Support staff'] as const;
 <style>
   .group + .group { margin-top: 56px; }
   .group h2 { margin-bottom: 24px; }
-  .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 32px; }
-  .people li { padding: 16px 0; border-top: 1px solid var(--rule); }
+  .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 32px 24px; }
+  .people li { padding: 0 0 8px; }
   .people li > a { overflow-wrap: anywhere; font-size: 15px; }
   .people :global(.photo) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); background: var(--stone); margin-bottom: 10px; }
   .name { font-weight: 600; }
