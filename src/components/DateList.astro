@@ -6,7 +6,11 @@ const { events, showWeekday = true } = Astro.props;
 <ul class="dates" role="list">
   {events.map((e) => {
     const d = eventDate(e);
-    const note = [showWeekday ? fmt.weekday(d) : null, !e.allDay ? fmt.time(d) : null, e.note].filter(Boolean).join(' · ');
+    // Multi-day all-day events (e.g. Thanksgiving break) show their last day.
+    const through = e.allDay && e.end && e.end !== e.start
+      ? `Through ${fmt.long(eventDate({ ...e, start: e.end }))}`
+      : null;
+    const note = [through ?? (showWeekday ? fmt.weekday(d) : null), !e.allDay ? fmt.time(d) : null, e.note].filter(Boolean).join(' · ');
     return (
       <li>
         <time datetime={e.start} class="date-block">
