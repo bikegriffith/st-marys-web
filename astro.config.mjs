@@ -3,7 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // TODO(school): change to the final address once the domain decision is made.
-const SITE = process.env.SITE_URL ?? 'https://school.stmaryakron.com';
+const SITE = process.env.SITE_URL || 'https://school.stmaryakron.com';
 
 const font = (/** @type {string} */ file) => `./src/assets/fonts/${file}.woff2`;
 
