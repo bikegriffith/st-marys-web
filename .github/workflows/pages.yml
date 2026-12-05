@@ -2,7 +2,7 @@ name: GitHub Pages
 
 # Experimental alternative to Cloudflare (deploy.yml). Requires repo → Settings → Pages →
 # Source: "GitHub Actions". Without a custom domain the site is served from /st-marys-web/,
-# so root-relative links and assets will not resolve there.
+# so scripts/rebase-dist.mjs prefixes root-relative URLs. Drop that step if you add a domain.
 
 on:
   push:
@@ -36,6 +36,9 @@ jobs:
         run: npm run build:offline
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+
+      - name: Serve from /<repo>/ instead of the root
+        run: node scripts/rebase-dist.mjs "/${{ github.event.repository.name }}"
 
       - uses: actions/upload-pages-artifact@v3
         with:
