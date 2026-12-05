@@ -25,8 +25,8 @@ content:
         default: Announcements
         options:
           values: [Faith, Academics, Community, Athletics, Announcements]
-      - { name: image, label: Photo, type: image, required: true, description: "Only use photos of students who have a signed photo release." }
-      - { name: imageAlt, label: Photo description, type: string, required: true, description: "Describe the photo in one sentence for people who use screen readers, e.g. 'Second graders planting tulips in the courtyard'." }
+      - { name: image, label: Photo (optional), type: image, description: "Only use photos of students who have a signed photo release." }
+      - { name: imageAlt, label: Photo description, type: string, description: "Required with a photo. Describe the photo in one sentence for people who use screen readers, e.g. 'Second graders planting tulips in the courtyard'." }
       - { name: summary, label: Short summary, type: text, required: true, description: "One or two sentences (160 characters max). Shown on the home page." }
       - { name: draft, label: Hide this story (draft), type: boolean, default: false }
       - { name: body, label: Story, type: rich-text }

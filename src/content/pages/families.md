@@ -23,7 +23,13 @@ Students use Google Classroom for assignments. Each student signs in with their 
 
 <!-- TODO(school): confirm the student account format. -->
 
-## Tech help
+## School devices
+
+Every student has a school device (a Chromebook, laptop or iPad). Students who use a device in a way that is inappropriate, disruptive or dangerous lose the privilege of having it:
+
+1. **First time:** for two weeks of school.
+2. **Second time:** for the rest of the semester, at least 20 school days.
+3. **Third time:** for the rest of the school year.
 
 Having trouble with a school device? Email [cbrodie@stmaryakron.com](mailto:cbrodie@stmaryakron.com).
 

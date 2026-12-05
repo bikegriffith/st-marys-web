@@ -5,15 +5,21 @@ import { z } from 'astro/zod';
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      date: z.coerce.date(),
-      tag: z.enum(['Faith', 'Academics', 'Community', 'Athletics', 'Announcements']),
-      image: image(),
-      imageAlt: z.string().min(1, 'Describe the photo for people using screen readers'),
-      summary: z.string().max(160),
-      draft: z.boolean().default(false),
-    }),
+    z
+      .object({
+        title: z.string(),
+        date: z.coerce.date(),
+        tag: z.enum(['Faith', 'Academics', 'Community', 'Athletics', 'Announcements']),
+        // Optional: stories without a photo get a plain branded card.
+        image: image().optional(),
+        imageAlt: z.string().optional(),
+        summary: z.string().max(160),
+        draft: z.boolean().default(false),
+      })
+      .refine((d) => !d.image || (d.imageAlt?.trim().length ?? 0) > 0, {
+        message: 'Describe the photo for people using screen readers',
+        path: ['imageAlt'],
+      }),
 });
 
 const pages = defineCollection({

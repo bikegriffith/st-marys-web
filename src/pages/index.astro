@@ -10,9 +10,12 @@ import emblem from '../assets/emblem.png';
 import { settings, upcomingEvents, docGroup, resolveHref, uploadedImage } from '../lib/site';
 
 const heroImage = uploadedImage(home.hero.image);
-const news = (await getCollection('news', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+// The home page shows the three newest stories, preferring ones with a photo.
+const allNews = (await getCollection('news', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const withPhoto = allNews.filter((p) => p.data.image);
+const news = (withPhoto.length >= 3 ? withPhoto : [...withPhoto, ...allNews.filter((p) => !p.data.image)]).slice(0, 3)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const dates = upcomingEvents(4);
 const policies = docGroup('policies');
 ---

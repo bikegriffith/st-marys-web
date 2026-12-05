@@ -22,6 +22,7 @@ St. Mary School is a Catholic School committed to an atmosphere focused on self 
 - An Ohio EdChoice Scholarship school
 - **95%** of our 2026 graduates went on to private high schools
 - **98%** overall attendance
+- **100%** of third graders pass reading readiness assessments
 - Regular prayer services, Mass and service projects
 - 1:1 technology with Chromebooks, laptops and iPads
 - The federal breakfast and lunch program, and busing through Akron Public Schools
@@ -53,6 +54,10 @@ Our students come from a wide range of racial, ethnic, cultural, economic and re
 > Saint Mary's school provides the critical foundation skills to succeed in life.
 >
 > — St. Mary's parent
+
+## St. Mary alumni
+
+Once a St. Mary student, always part of the family. Every year on the **first Sunday in May**, alumni come home for the 9 a.m. Mass at St. Mary Church for All-Alum Comeback Sunday, when we crown Mary and sing "The Bells of St. Mary's." Alumni who want to get involved can [sign up with the parish](https://www.stmaryakron.com/ministries).
 
 - [Meet our principal](/about/principal)
 - [Faculty & staff](/about/faculty)
