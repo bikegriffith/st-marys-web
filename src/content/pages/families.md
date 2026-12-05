@@ -21,15 +21,13 @@ Students in every grade use Google Classroom for assignments. To sign in:
 2. Sign in with your child's **@stmaryakron.com** school account.
 3. Ask your child's teacher if you need the class code or a password reset.
 
-<!-- TODO(school): confirm the student account format and the tech help ticket link. -->
-
-## Grades and report cards
-
-Interim reports and report cards are posted on the grades portal. Check the [calendar](/calendar) for this year's dates.
+<!-- TODO(school): confirm the student account format. -->
 
 ## Tech help
 
-Having trouble with a school Chromebook or login? Submit a tech help ticket and our team will follow up.
+Having trouble with a school device? Email [cbrodie@stmaryakron.com](mailto:cbrodie@stmaryakron.com).
+
+<!-- TODO(school): confirm this is still the right tech contact. -->
 
 ## Contacting the office
 

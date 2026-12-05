@@ -116,7 +116,7 @@ Everything a non-developer changes lives in `src/content/` (through Pages CMS) o
 | ↳ Faculty & staff | Grid by grade and role | staff |
 | **Admissions** | Why St. Mary, 3 steps, visit request (Google Form), FAQ | pages |
 | ↳ Tuition & assistance | EdChoice, diocesan aid, transportation | pages |
-| **Families** | Dress code, cellphone policy, supply list, lunch, Google Classroom help, tech help ticket, grades portal, parent resources (current 211/988/Catholic Charities links) | pages |
+| **Families** | Dress code, cellphone policy, supply list, lunch, Google Classroom help, parent resources (current 211/988/Catholic Charities links) | pages |
 | **Calendar** | Upcoming list plus full year, with a "Subscribe" link (iCal) | Calendar |
 | **Forms & documents** | Searchable list grouped by folder | Drive |
 | **Accreditation & policies** | Required Ohio postings (section 7), handbook, nondiscrimination | Drive + pages |
@@ -125,7 +125,7 @@ Everything a non-developer changes lives in `src/content/` (through Pages CMS) o
 | **Contact** | Address, map link, phone, email, hours | settings |
 | **404** | Friendly page with links to the top tasks | — |
 
-Navigation: About · Admissions · Families · Calendar · Forms · Support Us · **Enroll** (button). Utility bar: address, phone, Grades portal, Google Classroom, Tech help, St. Mary Parish.
+Navigation: About · Admissions · Families · Calendar · Forms · Support Us · **Enroll** (button). Utility bar: address, phone, Google Classroom, St. Mary Parish.
 
 **Optional alert banner** (snow day, early dismissal): a `settings.alert` field (text + on/off + expiry date) shown at the top of every page. Staff toggle it in Pages CMS; it is live after the ~1-minute deploy.
 
@@ -212,9 +212,8 @@ Each milestone ends with a PR, a preview URL, and these checks passing.
 3. Office email address and hours to publish (the mockup uses `office@stmaryakron.com` and 7:30 a.m.–3:30 p.m. as placeholders).
 4. Adopted nondiscrimination statement wording.
 5. Background check policy and handbook as current PDFs.
-6. Which grades portal "Grade Lock" refers to, and its login URL.
-7. Which forms parents ask for most (these go at the top of the Forms page).
-8. Who on the tech team will be the second admin on GitHub and Cloudflare.
+6. Which forms parents ask for most (these go at the top of the Forms page).
+7. Who on the tech team will be the second admin on GitHub and Cloudflare.
 
 ## 13. Instructions for Claude Code
 

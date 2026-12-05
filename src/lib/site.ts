@@ -20,7 +20,7 @@ export const mainNav: NavItem[] = [
 
 type LinkKey = keyof typeof settings.links;
 
-/** Resolve "settings:gradesPortal" style links from content files to real URLs. */
+/** Resolve "settings:googleClassroom" style links from content files to real URLs. */
 export function resolveHref(href: string): string {
   if (href.startsWith('settings:')) {
     const key = href.slice('settings:'.length) as LinkKey;

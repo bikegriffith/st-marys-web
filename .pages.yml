@@ -159,9 +159,7 @@ content:
         type: object
         fields:
           - { name: map, label: Google Maps link, type: string }
-          - { name: gradesPortal, label: Grades portal, type: string }
           - { name: googleClassroom, label: Google Classroom, type: string }
-          - { name: techHelp, label: Tech help ticket form, type: string }
           - { name: parish, label: Parish website, type: string }
           - { name: facebook, label: Facebook, type: string }
           - { name: instagram, label: Instagram, type: string }

@@ -20,11 +20,6 @@
       "href": "/forms"
     },
     {
-      "label": "Grades portal",
-      "sub": "Interim reports and report cards",
-      "href": "settings:gradesPortal"
-    },
-    {
       "label": "Supply list",
       "sub": "2026–27, by grade",
       "href": "/families/supply-list"

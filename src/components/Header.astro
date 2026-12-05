@@ -7,9 +7,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
 
 const utility = [
-  { label: 'Grades portal', href: settings.links.gradesPortal },
   { label: 'Google Classroom', href: settings.links.googleClassroom },
-  { label: 'Tech help', href: settings.links.techHelp },
   { label: 'St. Mary Parish', href: settings.links.parish },
 ];
 ---
