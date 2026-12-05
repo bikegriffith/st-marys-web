@@ -6,17 +6,17 @@
     { "title": "Classes begin", "start": "2026-08-26", "allDay": true, "note": "8:00 a.m. · Dismissal at 1:00 p.m. Aug. 26–28" },
     { "title": "Labor Day", "start": "2026-09-07", "allDay": true, "note": "No school" },
     { "title": "School Picture Day", "start": "2026-09-15", "allDay": true, "note": "Dress-up day · No jeans or T-shirts" },
-    { "title": "Interim reports available", "start": "2026-09-24", "allDay": true, "note": "On the grades portal" },
+    { "title": "Interim reports available", "start": "2026-09-24", "allDay": true },
     { "title": "End of first quarter", "start": "2026-10-22", "allDay": true },
     { "title": "Teacher Records Day", "start": "2026-10-23", "allDay": true, "note": "No school" },
     { "title": "Report cards distributed", "start": "2026-10-29", "allDay": true },
-    { "title": "Interim reports available", "start": "2026-12-03", "allDay": true, "note": "On the grades portal" },
+    { "title": "Interim reports available", "start": "2026-12-03", "allDay": true },
     { "title": "Last day of classes before Christmas", "start": "2026-12-18", "allDay": true, "note": "Merry Christmas!" },
     { "title": "Classes resume", "start": "2027-01-04", "allDay": true, "note": "8:00 a.m." },
     { "title": "End of second quarter", "start": "2027-01-08", "allDay": true },
     { "title": "Report cards distributed", "start": "2027-01-14", "allDay": true },
     { "title": "No school", "start": "2027-01-15", "allDay": true },
     { "title": "Martin Luther King Jr. Day", "start": "2027-01-18", "allDay": true, "note": "No school" },
-    { "title": "Interim reports available", "start": "2027-02-11", "allDay": true, "note": "On the grades portal" }
+    { "title": "Interim reports available", "start": "2027-02-11", "allDay": true }
   ]
 }
