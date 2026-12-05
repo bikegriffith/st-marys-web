@@ -13,7 +13,7 @@ const year = new Date().getFullYear();
       <h2 class="footer-head">Contact</h2>
       <a href={telHref}>{settings.phone}</a>
       <a href={`mailto:${settings.email}`}>{settings.email}</a>
-      <p>Office: {settings.officeHours}</p>
+      {settings.officeHours && <p>Office: {settings.officeHours}</p>}
       <p>Classes begin at {settings.schoolDayStart}</p>
     </div>
     <div>

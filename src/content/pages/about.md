@@ -1,25 +1,30 @@
 ---
 title: About St. Mary
 eyebrow: Since 1887
-summary: A Catholic school in downtown Akron, educating children in faith, knowledge and character for nearly 140 years.
+summary: A Catholic school in Akron, educating children in faith, knowledge and character for almost 140 years.
 order: 1
 ---
 ## Our history
 
 St. Mary School opened its doors on November 27, 1887, and has educated the children of Akron without interruption ever since. Under the patronage of the Blessed Mother, we strive for academic excellence and for the moral, spiritual and social growth of every student, supported by dedicated faculty, staff, parents and benefactors.
 
-<!-- TODO(school): add the school's mission statement, word for word. -->
+## Our mission
+
+St. Mary School is a Catholic School committed to an atmosphere focused on self discipline and religious education. Our mission is to prepare and motivate each student to grow in Christian values while achieving academic success.
+
+*A Catholic education is an advantage for life.*
 
 ## Why families choose St. Mary
 
 - A curriculum built on strong academics and Christian values
-- Small classes and low student-to-teacher ratios
+- Excellent teacher-to-student ratios
 - A faith-centered community where every child is known and valued
+- An Ohio EdChoice Scholarship school
 - **95%** of our 2026 graduates went on to private high schools
 - **98%** overall attendance
 - Regular prayer services, Mass and service projects
 - 1:1 technology with Chromebooks, laptops and iPads
-- Free breakfast and lunch through the federal school meals program
+- The federal breakfast and lunch program, and busing through Akron Public Schools
 
 ## Programs and activities
 
@@ -41,11 +46,13 @@ Our students come from a wide range of racial, ethnic, cultural, economic and re
 
 ## What parents say
 
-> The academics are rigorous, and my child is ready for demanding high school programs.
+> The high academic standards at St. Mary's are preparing my child for the most demanding programs in high school.
+>
+> — St. Mary's parent
 
-> St. Mary builds the critical skills my child will use for life.
+> Saint Mary's school provides the critical foundation skills to succeed in life.
+>
+> — St. Mary's parent
 
-<!-- TODO(school): replace with real quotes and first names, with permission. -->
-
-- [Principal's welcome](/about/principal)
+- [Meet our principal](/about/principal)
 - [Faculty & staff](/about/faculty)

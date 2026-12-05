@@ -8,4 +8,4 @@ summary: Eighth graders and kindergartners, and seventh and first graders, share
 ---
 <!-- TODO(school): confirm the date. -->
 
-Our buddy program pairs eighth graders with kindergartners and seventh graders with first graders. Buddies read together, pray together and look out for each other all year. This afternoon they shared cookies, milk and plenty of smiles.
+Our buddy program pairs eighth graders with kindergartners and seventh graders with first graders. At Cookies with Buddies, older and younger buddies shared a treat together.

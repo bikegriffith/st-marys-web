@@ -34,7 +34,16 @@ const utility = [
     <nav class="nav-desktop" aria-label="Main">
       <ul role="list">
         {mainNav.map((item) => (
-          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+          <li class={item.children ? 'has-sub' : undefined}>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+            {item.children && (
+              <ul class="sub" role="list">
+                {item.children.map((c) => (
+                  <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}>{c.label}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
         ))}
         <li><a class="btn nav-cta" href="/admissions">Enroll</a></li>
       </ul>
@@ -49,7 +58,16 @@ const utility = [
       <nav class="mobile-panel" aria-label="Main">
         <ul role="list" class="mobile-main">
           {mainNav.map((item) => (
-            <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) && !item.children ? 'page' : undefined}>{item.label}</a>
+              {item.children && (
+                <ul class="mobile-sub" role="list">
+                  {item.children.filter((c) => c.href !== item.href).map((c) => (
+                    <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}>{c.label}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
           ))}
         </ul>
         <a class="btn mobile-cta" href="/admissions">Enroll at St. Mary</a>
@@ -84,6 +102,27 @@ const utility = [
   .nav-desktop a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--sky); text-decoration-thickness: 2px; text-underline-offset: 8px; }
   .nav-desktop .nav-cta { min-height: 46px; padding: 10px 22px; color: var(--ivory); }
 
+  /* About dropdown: opens on hover or keyboard focus; the parent link still goes to /about. */
+  .nav-desktop .has-sub { position: relative; }
+  .nav-desktop .has-sub > a::after {
+    content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 7px; vertical-align: 3px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+  }
+  .nav-desktop .sub {
+    position: absolute; left: -18px; top: 100%; z-index: 30;
+    display: none; flex-direction: column; align-items: stretch; gap: 0;
+    min-width: 240px; padding: 8px 0; margin-top: 10px;
+    background: var(--ivory); border: 1px solid var(--rule); border-radius: var(--radius);
+    box-shadow: 0 18px 30px rgba(22, 41, 74, 0.12);
+  }
+  /* Invisible bridge so the menu doesn't close while the pointer crosses the gap. */
+  .nav-desktop .sub::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+  .nav-desktop .has-sub:hover > .sub,
+  .nav-desktop .has-sub:focus-within > .sub { display: flex; }
+  .nav-desktop .sub a { display: block; padding: 10px 18px; white-space: nowrap; }
+  .nav-desktop .sub a:hover { background: var(--stone); text-decoration: none; }
+  .nav-desktop .sub a[aria-current='page'] { text-underline-offset: 4px; }
+
   .nav-mobile { display: none; }
   .nav-mobile summary {
     list-style: none;
@@ -110,6 +149,9 @@ const utility = [
     font-family: var(--serif); font-size: 26px; font-weight: 500;
   }
   .mobile-main a[aria-current='page'] { color: var(--blue-text); }
+  .mobile-sub { margin: 0; padding: 4px 0 10px 16px; list-style: none; border-bottom: 1px solid var(--rule); }
+  .mobile-main .mobile-sub a { padding: 8px 0; border-bottom: 0; font-family: var(--sans); font-size: 17px; }
+  .mobile-main li:has(.mobile-sub) > a { border-bottom: 0; }
   .mobile-cta { width: 100%; margin-top: 20px; }
   .mobile-utility { margin: 20px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; font-size: 15px; }
   .mobile-utility a { display: block; padding: 6px 0; }

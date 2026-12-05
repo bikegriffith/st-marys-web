@@ -1,7 +1,7 @@
 {
   "schoolName": "St. Mary Catholic School",
   "tagline": "A Tradition of Excellence",
-  "description": "St. Mary Catholic School is a K–8 Catholic school in downtown Akron, Ohio, part of the Diocese of Cleveland since 1887. Small classes, caring teachers and EdChoice scholarships accepted.",
+  "description": "St. Mary Catholic School is a K–8 Catholic school of the Diocese of Cleveland, educating children in Akron, Ohio since 1887. Excellent teacher-to-student ratios, caring teachers and EdChoice scholarships accepted.",
   "founded": "1887",
   "address": {
     "street": "750 S. Main Street",
@@ -11,8 +11,8 @@
     "zip": "44311"
   },
   "phone": "330-253-1233",
-  "email": "office@stmaryakron.com",
-  "officeHours": "Mon–Fri, 7:30 a.m.–3:30 p.m.",
+  "email": "dwatson@stmaryakron.com",
+  "officeHours": "",
   "schoolDayStart": "8:00 a.m.",
   "enrollmentYear": "2027–28",
   "currentSchoolYear": "2026–27",
@@ -22,9 +22,9 @@
     "parish": "https://www.stmaryakron.com",
     "facebook": "https://www.facebook.com/people/St-Mary-School-Akron/61571371577790/",
     "instagram": "https://www.instagram.com/stmarysschoolakron/",
-    "requestInfo": "#",
-    "scheduleVisit": "#",
-    "apply": "#",
+    "requestInfo": "https://docs.google.com/forms/d/1rTIXIdKYs_fx-6B4ty1sG9dR0NED3XIRZVjVvJfjGIQ/viewform",
+    "scheduleVisit": "/contact",
+    "apply": "https://docs.google.com/forms/d/1rTIXIdKYs_fx-6B4ty1sG9dR0NED3XIRZVjVvJfjGIQ/viewform",
     "give": "#"
   },
   "alert": {

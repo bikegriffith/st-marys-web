@@ -6,11 +6,11 @@ order: 3
 ---
 ## How to enroll
 
-1. **Request information or schedule a visit.** Call the school office at 330-253-1233 to tour the school and meet our teachers.
+1. **Request information or schedule a visit.** Fill out our [enrollment interest form](https://docs.google.com/forms/d/1rTIXIdKYs_fx-6B4ty1sG9dR0NED3XIRZVjVvJfjGIQ/viewform) and an enrollment specialist will reach out, or call the school office at 330-253-1233 to tour the school and meet our teachers.
 2. **Apply for help with tuition.** Most families use an Ohio EdChoice scholarship, and diocesan tuition assistance may also be available. See [Tuition & assistance](/admissions/tuition).
 3. **Complete registration** with the school office. Registration forms are in our [Forms library](/forms).
 
-<!-- TODO(school): link the online inquiry Google Form and any enrollment deadlines. -->
+<!-- TODO(school): add any enrollment deadlines. -->
 
 ## What to bring
 
@@ -23,4 +23,4 @@ order: 3
 
 ## Questions?
 
-Call **330-253-1233** or email [office@stmaryakron.com](mailto:office@stmaryakron.com). We're happy to help.
+Call **330-253-1233** or email Principal Deneen Watson at [dwatson@stmaryakron.com](mailto:dwatson@stmaryakron.com). We're happy to help.

@@ -7,10 +7,19 @@ import { join } from 'node:path';
 
 export { settings };
 
-export type NavItem = { label: string; href: string };
+export type NavItem = { label: string; href: string; children?: NavItem[] };
 
 export const mainNav: NavItem[] = [
-  { label: 'About', href: '/about' },
+  {
+    label: 'About',
+    href: '/about',
+    children: [
+      { label: 'About St. Mary', href: '/about' },
+      { label: 'Meet our principal', href: '/about/principal' },
+      { label: 'Faculty & staff', href: '/about/faculty' },
+      { label: 'Accreditation & policies', href: '/accreditation' },
+    ],
+  },
   { label: 'Admissions', href: '/admissions' },
   { label: 'Families', href: '/families' },
   { label: 'Calendar', href: '/calendar' },

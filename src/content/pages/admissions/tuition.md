@@ -10,7 +10,7 @@ St. Mary participates in the **Ohio EdChoice Scholarship Program**, which covers
 
 ## Diocesan tuition assistance
 
-Additional tuition assistance may be available from the Catholic Diocese of Cleveland through PSAS (Parochial School Assistance Services).
+Additional tuition assistance may be available from the Catholic Diocese of Cleveland through PSAS.
 
 ## Transportation and meals
 

@@ -2,7 +2,7 @@
   "hero": {
     "eyebrow": "Kindergarten–Grade 8 · Since 1887",
     "title": "Faith, learning and character in the heart of Akron.",
-    "intro": "For more than a century, St. Mary has given children in downtown Akron a strong foundation: small classes, caring teachers and a Catholic education open to every family.",
+    "intro": "For more than a century, St. Mary has given Akron children a strong foundation: excellent teacher-to-student ratios, caring teachers and a Catholic education open to every family.",
     "image": "@uploads/cookies-with-buddies-hero.jpg",
     "imageAlt": "Students smiling around a table at Cookies with Buddies",
     "badgeTitle": "Now enrolling",
@@ -48,7 +48,7 @@
       },
       {
         "title": "Within reach",
-        "body": "EdChoice scholarships, diocesan tuition assistance, free school meals and busing through Akron Public Schools."
+        "body": "EdChoice scholarships, diocesan tuition assistance, the federal breakfast and lunch program and busing through Akron Public Schools."
       }
     ]
   },
@@ -63,6 +63,6 @@
   },
   "support": {
     "title": "Help a child in Akron break the cycle of poverty through a quality education.",
-    "body": "Gifts to the St. Mary Urban Education Endowment Fund at the Akron Community Foundation support our students now and for generations to come."
+    "body": "No child is turned away for financial reasons. Gifts to the St. Mary endowment fund at the Akron Community Foundation, and through Ohio’s scholarship tax credit, support our students now and for generations to come."
   }
 }

@@ -13,7 +13,7 @@ for (const e of allEvents()) {
 const webcal = calendarMeta.icsUrl ? calendarMeta.icsUrl.replace(/^https?:/, 'webcal:') : '';
 ---
 <BaseLayout title="Calendar" description={`St. Mary Catholic School ${settings.currentSchoolYear} calendar: holidays, days off, report cards and events.`}>
-  <PageHeader title={`${settings.currentSchoolYear} school calendar`} eyebrow="Calendar" summary="Days off, report cards, Masses and events. Dates can change, so check back often.">
+  <PageHeader title={`${settings.currentSchoolYear} school calendar`} eyebrow="Calendar" summary="Days off, report cards and events. Dates can change, so check back often.">
     {webcal && <div class="cta-row"><a class="btn-outline" href={webcal}>Add to my phone's calendar</a></div>}
   </PageHeader>
   <div class="container section layout">
