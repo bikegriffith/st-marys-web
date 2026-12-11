@@ -1,36 +1,41 @@
 ---
-import { getCollection, render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { fmt } from '../../lib/site';
+import { allNews, fmt, type NewsPost } from '../../lib/site';
+import { imageProps, type ImageProps } from '../../lib/sanity';
 
-export async function getStaticPaths() {
-  const posts = await getCollection('news', ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+export function getStaticPaths() {
+  return allNews.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post } = Astro.props as { post: NewsPost };
+const image = imageProps(post.image);
 // Each gallery thumbnail links to a larger (but still resized) copy of the photo.
 const gallery = await Promise.all(
-  (post.data.gallery ?? []).map(async (src) => ({ src, full: await getImage({ src, width: 1800 }) })),
+  post.gallery
+    .map((g, i, all) => imageProps(g, { alt: g.alt || `Photo ${i + 1} of ${all.length} from ${post.title}` }))
+    .filter((g): g is ImageProps => Boolean(g))
+    .map(async (img) => {
+      const width = Math.min(1800, img.width);
+      return { img, full: await getImage({ src: img.src, width, height: Math.round((img.height * width) / img.width) }) };
+    }),
 );
 ---
-<BaseLayout title={post.data.title} description={post.data.summary} ogImage={post.data.image ?? undefined}>
+<BaseLayout title={post.title} description={post.summary} ogImage={post.image}>
   <article class="container section post">
     <a class="back" href="/news">← All news</a>
-    <p class="meta"><span class="eyebrow">{post.data.tag}</span> <time datetime={post.data.date.toISOString()}>{fmt.dateOnly(post.data.date)}</time></p>
-    <h1 class="h-large">{post.data.title}</h1>
-    <p class="lede">{post.data.summary}</p>
-    {post.data.image && <Image src={post.data.image} alt={post.data.imageAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 820px" class="post-img" loading="eager" />}
-    <div class="prose"><Content /></div>
+    <p class="meta"><span class="eyebrow">{post.tag}</span> <time datetime={post.date.toISOString()}>{fmt.dateOnly(post.date)}</time></p>
+    <h1 class="h-large">{post.title}</h1>
+    <p class="lede">{post.summary}</p>
+    {image && <Image {...image} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 820px" class="post-img" loading="eager" />}
+    {post.html && <div class="prose" set:html={post.html} />}
     {gallery.length > 0 && (
       <section class="gallery" aria-label="Photos">
         <h2 class="h-section">Photos</h2>
         <ul role="list">
-          {gallery.map((g, i) => (
+          {gallery.map((g) => (
             <li>
               <a href={g.full.src} target="_blank" rel="noopener">
-                <Image src={g.src} alt={`Photo ${i + 1} of ${gallery.length} from ${post.data.title}`} widths={[300, 600]} sizes="(max-width: 600px) 50vw, 280px" class="thumb" />
+                <Image {...g.img} widths={[300, 600]} sizes="(max-width: 600px) 50vw, 280px" class="thumb" />
               </a>
             </li>
           ))}

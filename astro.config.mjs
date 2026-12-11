@@ -16,8 +16,9 @@ export default defineConfig({
   server: { host: true, allowedHosts: ['.ts.net'] },
   integrations: [sitemap()],
   image: {
-    // Staff upload phone photos; resize them at build time.
+    // Staff upload phone photos to Sanity; Astro downloads and resizes them at build time.
     layout: 'constrained',
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
   },
   // Self-hosted fonts. Astro inlines the @font-face rules, preloads the files we ask for,
   // and generates size-matched fallback fonts so text doesn't jump when the real font arrives.

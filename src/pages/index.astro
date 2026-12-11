@@ -1,21 +1,18 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DateList from '../components/DateList.astro';
 import DocList from '../components/DocList.astro';
 import NewsCard from '../components/NewsCard.astro';
-import home from '../content/home.json';
 import emblem from '../assets/emblem.png';
-import { settings, upcomingEvents, docGroup, resolveHref, uploadedImage } from '../lib/site';
+import { settings, home, allNews, upcomingEvents, docGroup, resolveHref } from '../lib/site';
+import { imageProps } from '../lib/sanity';
 
-const heroImage = uploadedImage(home.hero.image);
+const heroImage = imageProps(home.hero.image, { aspect: 5 / 4 });
 // The home page shows the three newest stories, preferring ones with a photo.
-const allNews = (await getCollection('news', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const withPhoto = allNews.filter((p) => p.data.image);
-const news = (withPhoto.length >= 3 ? withPhoto : [...withPhoto, ...allNews.filter((p) => !p.data.image)]).slice(0, 3)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const withPhoto = allNews.filter((p) => p.image);
+const news = (withPhoto.length >= 3 ? withPhoto : [...withPhoto, ...allNews.filter((p) => !p.image)]).slice(0, 3)
+  .sort((a, b) => b.date.getTime() - a.date.getTime());
 const dates = upcomingEvents(4);
 const policies = docGroup('policies');
 ---
@@ -34,7 +31,7 @@ const policies = docGroup('policies');
     </div>
     <div class="hero-media">
       {heroImage && (
-        <Image src={heroImage} alt={home.hero.imageAlt} widths={[420, 640, 840]} sizes="(max-width: 900px) 100vw, 580px" loading="eager" fetchpriority="high" class="hero-img" />
+        <Image {...heroImage} widths={[420, 640, 840]} sizes="(max-width: 900px) 100vw, 580px" loading="eager" fetchpriority="high" class="hero-img" />
       )}
       <div class="hero-badge">
         <span class="badge-title">{home.hero.badgeTitle}</span>

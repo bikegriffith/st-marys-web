@@ -5,15 +5,11 @@
     "**/*"
   ],
   "exclude": [
-    "dist"
+    "dist",
+    "studio",
+    "migration"
   ],
   "compilerOptions": {
-    "resolveJsonModule": true,
-    "baseUrl": ".",
-    "paths": {
-      "@uploads/*": [
-        "src/assets/uploads/*"
-      ]
-    }
+    "resolveJsonModule": true
   }
 }

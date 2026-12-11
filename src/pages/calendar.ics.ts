@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { allEvents, settings } from '../lib/site';
 
-// A subscribable calendar feed built from src/content/calendar.json, so families can add
+// A subscribable calendar feed built from the calendar dates in Sanity, so families can add
 // school dates to their phones. Every event is all-day.
 
 const ymd = (s: string) => s.replaceAll('-', '');

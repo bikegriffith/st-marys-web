@@ -1,11 +1,38 @@
-import settings from '../content/settings.json';
-import documentsData from '../content/documents.json';
-import calendarData from '../content/calendar.json';
-import type { ImageMetadata } from 'astro';
-import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { loadContent, renderRichText, type SanityImage } from './sanity';
 
-export { settings };
+// All content is edited in Sanity and loaded once per build (see ./sanity.ts).
+const content = await loadContent();
+
+// ---------- School info ----------
+const s = content.settings!;
+export const settings = {
+  schoolName: s.schoolName,
+  tagline: s.tagline ?? '',
+  description: s.description ?? '',
+  founded: s.founded ?? '',
+  address: { street: '', city: '', state: '', stateCode: '', zip: '', ...s.address },
+  phone: s.phone ?? '',
+  email: s.email ?? '',
+  officeHours: s.officeHours ?? '',
+  schoolDayStart: s.schoolDayStart ?? '',
+  enrollmentYear: s.enrollmentYear ?? '',
+  currentSchoolYear: s.currentSchoolYear ?? '',
+  nondiscrimination: s.nondiscrimination ?? '',
+  links: {
+    map: '', googleClassroom: '', parish: '', facebook: '', instagram: '',
+    requestInfo: '', scheduleVisit: '', apply: '', give: '',
+    ...Object.fromEntries(Object.entries(s.links ?? {}).filter(([, v]) => v)),
+  } as Record<'map' | 'googleClassroom' | 'parish' | 'facebook' | 'instagram' | 'requestInfo' | 'scheduleVisit' | 'apply' | 'give', string>,
+};
+
+const h = content.home ?? {};
+export const home = {
+  hero: { eyebrow: '', title: '', intro: '', badgeTitle: '', badgeText: '', ...h.hero } as NonNullable<typeof h.hero> & { title: string },
+  quickLinks: h.quickLinks ?? [],
+  pillars: { eyebrow: '', title: '', ...h.pillars, items: h.pillars?.items ?? [] },
+  admissions: { eyebrow: '', body: '', ...h.admissions, steps: h.admissions?.steps ?? [] },
+  support: { title: '', body: '', ...h.support },
+};
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };
 
@@ -29,11 +56,11 @@ export const mainNav: NavItem[] = [
 
 type LinkKey = keyof typeof settings.links;
 
-/** Resolve "settings:googleClassroom" style links from content files to real URLs. */
+/** Resolve "settings:googleClassroom" style links from content to real URLs. */
 export function resolveHref(href: string): string {
   if (href.startsWith('settings:')) {
     const key = href.slice('settings:'.length) as LinkKey;
-    return settings.links[key] ?? '#';
+    return settings.links[key] || '#';
   }
   return href;
 }
@@ -42,31 +69,99 @@ export function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
 
-/** Images uploaded through Pages CMS live in src/assets/uploads. Look them up by file name. */
-const uploads = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/uploads/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}',
-  { eager: true },
-);
-export function uploadedImage(path: string | undefined): ImageMetadata | undefined {
-  if (!path) return undefined;
-  const name = path.split('/').pop();
-  const match = Object.entries(uploads).find(([key]) => key.split('/').pop() === name);
-  return match?.[1].default;
-}
-
 export const fullAddress = `${settings.address.street}, ${settings.address.city}, ${settings.address.state} ${settings.address.zip}`;
 export const telHref = `tel:+1${settings.phone.replace(/\D/g, '')}`;
 
 /** Alert banner: on, has a message, and not past its expiry date. */
 export function activeAlert() {
-  const a = settings.alert;
-  if (!a.enabled || !a.message) return null;
+  const a = content.alert;
+  if (!a?.enabled || !a.message) return null;
   if (a.expires && new Date(`${a.expires}T23:59:59-05:00`) < new Date()) return null;
   return a;
 }
 
+// ---------- News, pages and staff ----------
+
+export type NewsPost = {
+  id: string; // the URL: /news/<id>
+  title: string;
+  date: Date;
+  tag: string;
+  summary: string;
+  image?: SanityImage;
+  gallery: SanityImage[];
+  html: string;
+};
+
+/** "2026-03-27" + "Eighth grade leads…" → "2026-03-27-eighth-grade-leads" */
+function newsSlug(date: string, title: string) {
+  return `${date}-${title}`
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 100);
+}
+
+function uniqueIds<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const n = (seen.get(item.id) ?? 0) + 1;
+    seen.set(item.id, n);
+    return n === 1 ? item : { ...item, id: `${item.id}-${n}` };
+  });
+}
+
+/** Published stories, newest first. */
+export const allNews: NewsPost[] = uniqueIds(
+  content.news.map((n) => ({
+    id: n.slug || newsSlug(n.date, n.title),
+    title: n.title,
+    // Dates have no time; midnight UTC, formatted with fmt.dateOnly so the day never shifts.
+    date: new Date(n.date),
+    tag: n.tag ?? 'Announcements',
+    summary: n.summary ?? '',
+    image: n.image?.asset ? n.image : undefined,
+    gallery: (n.gallery ?? []).filter((g) => g.asset),
+    html: renderRichText(n.body),
+  })),
+);
+
+export type SitePage = {
+  id: string; // the URL, e.g. "families/dress-code"
+  title: string;
+  eyebrow?: string;
+  summary: string;
+  order: number;
+  heroImage?: SanityImage;
+  html: string;
+};
+
+export const allPages: SitePage[] = content.pages.map((p) => ({
+  id: p.slug,
+  title: p.title,
+  eyebrow: p.eyebrow,
+  summary: p.summary ?? '',
+  order: p.order ?? 100,
+  heroImage: p.heroImage?.asset ? p.heroImage : undefined,
+  html: renderRichText(p.body),
+}));
+
+export type StaffMember = { name: string; role: string; group: string; email?: string; photo?: SanityImage; order: number };
+
+/** Sorted by sort order, then name. */
+export const allStaff: StaffMember[] = content.staff.map((p) => ({
+  name: p.name,
+  role: p.role ?? '',
+  group: p.group ?? 'Teachers',
+  email: p.email,
+  photo: p.photo?.asset ? p.photo : undefined,
+  order: p.order ?? 100,
+}));
+
 // ---------- Calendar ----------
-// Edited in Pages CMS (src/content/calendar.json). Every event is all-day; times go in the note.
+// Every event is all-day; times go in the note.
 export type CalendarEvent = {
   title: string;
   start: string; // YYYY-MM-DD
@@ -86,11 +181,9 @@ export function eventDate(e: CalendarEvent): Date {
 }
 
 export function allEvents(): CalendarEvent[] {
-  return [...(calendarData.events as CalendarEvent[])]
-    .filter((e) => e.title && e.start)
-    .sort(
-    (a, b) => eventDate(a).getTime() - eventDate(b).getTime(),
-  );
+  return content.events
+    .map((e) => ({ title: e.title, start: e.start, end: e.end ?? undefined, note: e.note ?? undefined }))
+    .sort((a, b) => eventDate(a).getTime() - eventDate(b).getTime());
 }
 
 export function upcomingEvents(limit = 4, from = new Date()): CalendarEvent[] {
@@ -113,14 +206,11 @@ export const fmt = {
   shortMonthYear: (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: TZ }),
 };
 
-
-
 // ---------- Documents ----------
-// Edited in Pages CMS (src/content/documents.json); files are uploaded to public/docs.
+// Uploaded in Sanity. Each file is copied into the site at build time as /docs/<file name>
+// (see src/pages/docs/[file].ts), so links stay on the school's own address.
 export type DocItem = { title: string; href: string; type: string; modified?: string; sizeKb?: number };
 export type DocGroup = { folder: string; slug: string; description?: string; items: DocItem[] };
-
-type DocEntry = { title: string; file: string; category: string; updated?: string };
 
 export const DOC_CATEGORIES = [
   {
@@ -139,21 +229,44 @@ const TYPE_LABEL: Record<string, string> = {
   pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel', jpg: 'Image', jpeg: 'Image', png: 'Image',
 };
 
-function toDocItem(d: DocEntry): DocItem {
-  const ext = d.file.split('.').pop()?.toLowerCase() ?? '';
-  const local = join(process.cwd(), 'public', d.file);
-  const sizeKb = existsSync(local) ? Math.round(statSync(local).size / 1024) : undefined;
-  return { title: d.title, href: d.file, type: TYPE_LABEL[ext] ?? ext.toUpperCase(), modified: d.updated, sizeKb };
+/** "Field Trip Form (1).PDF" → "field-trip-form-1.pdf", unique across all documents. */
+const docFiles = (() => {
+  const used = new Set<string>();
+  return content.files.map((f) => {
+    const ext = (f.file.extension || f.file.originalFilename?.split('.').pop() || 'pdf').toLowerCase();
+    const base =
+      (f.file.originalFilename ?? f.title)
+        .replace(/\.[^.]+$/, '')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'document';
+    let name = `${base}.${ext}`;
+    for (let n = 2; used.has(name); n++) name = `${base}-${n}.${ext}`;
+    used.add(name);
+    return { ...f, ext, fileName: name };
+  });
+})();
+
+/** For src/pages/docs/[file].ts: which files to copy into the site. */
+export function docDownloads() {
+  return docFiles.map((f) => ({ fileName: f.fileName, url: f.file.url }));
 }
 
 export function allDocGroups(): DocGroup[] {
-  const entries = (documentsData.documents as DocEntry[]).filter((d) => d.title && d.file);
   return DOC_CATEGORIES.map((c) => ({
     ...c,
-    items: entries
+    items: docFiles
       .filter((d) => d.category === c.folder)
       .sort((a, b) => a.title.localeCompare(b.title))
-      .map(toDocItem),
+      .map((d) => ({
+        title: d.title,
+        href: `/docs/${d.fileName}`,
+        type: TYPE_LABEL[d.ext] ?? d.ext.toUpperCase(),
+        modified: d.updated,
+        sizeKb: d.file.size ? Math.round(d.file.size / 1024) : undefined,
+      })),
   }));
 }
 

@@ -1,19 +1,20 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
-import { fmt } from '../lib/site';
+import { fmt, type NewsPost } from '../lib/site';
+import { imageProps } from '../lib/sanity';
 import emblem from '../assets/emblem.png';
-interface Props { post: CollectionEntry<'news'>; headingLevel?: 'h2' | 'h3' }
+interface Props { post: NewsPost; headingLevel?: 'h2' | 'h3' }
 const { post, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
+const image = imageProps(post.image, { aspect: 4 / 3 });
 ---
 <article class="card">
-  {post.data.image
-    ? <Image src={post.data.image} alt={post.data.imageAlt ?? ''} widths={[360, 560, 760]} sizes="(max-width: 700px) 100vw, 380px" class="card-img" />
+  {image
+    ? <Image {...image} widths={[360, 560, 760]} sizes="(max-width: 700px) 100vw, 380px" class="card-img" />
     : <div class="card-img no-photo" aria-hidden="true"><Image src={emblem} alt="" height={96} densities={[1, 2]} /></div>}
-  <p class="card-meta"><span class="eyebrow">{post.data.tag}</span> <time datetime={post.data.date.toISOString()}>{fmt.dateOnly(post.data.date)}</time></p>
-  <H class="card-title"><a href={`/news/${post.id}`}>{post.data.title}</a></H>
-  <p class="card-summary">{post.data.summary}</p>
+  <p class="card-meta"><span class="eyebrow">{post.tag}</span> <time datetime={post.date.toISOString()}>{fmt.dateOnly(post.date)}</time></p>
+  <H class="card-title"><a href={`/news/${post.id}`}>{post.title}</a></H>
+  <p class="card-summary">{post.summary}</p>
 </article>
 
 <style>

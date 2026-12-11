@@ -3,21 +3,23 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import AlertBanner from '../components/AlertBanner.astro';
-import { settings } from '../lib/site';
-import ogDefault from '../assets/uploads/cookies-with-buddies-hero.jpg';
+import { settings, home } from '../lib/site';
+import { imageProps, type SanityImage } from '../lib/sanity';
 import { getImage, Font } from 'astro:assets';
 
 interface Props {
   title?: string;
   description?: string;
-  ogImage?: ImageMetadata;
+  /** The picture shown when the page is shared. Defaults to the home page photo. */
+  ogImage?: SanityImage;
 }
 
-const { title, description = settings.description, ogImage = ogDefault } = Astro.props;
+const { title, description = settings.description, ogImage } = Astro.props;
 const fullTitle = title ? `${title} | ${settings.schoolName}` : `${settings.schoolName} | Catholic K–8 School in Akron, Ohio`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const og = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-const ogUrl = new URL(og.src, Astro.site);
+const ogSource = imageProps(ogImage, { aspect: 1200 / 630 }) ?? imageProps(home.hero.image, { aspect: 1200 / 630 });
+const og = ogSource && (await getImage({ src: ogSource.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' }));
+const ogUrl = og && new URL(og.src, Astro.site);
 
 const schema = {
   '@context': 'https://schema.org',
@@ -57,9 +59,9 @@ const schema = {
     <meta property="og:title" content={title ?? settings.schoolName} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {ogUrl && <meta property="og:image" content={ogUrl} />}
+    {ogUrl && <meta property="og:image:width" content="1200" />}
+    {ogUrl && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="format-detection" content="telephone=no" />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />

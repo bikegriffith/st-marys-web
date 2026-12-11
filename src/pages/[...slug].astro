@@ -1,32 +1,32 @@
 ---
-import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import { allPages, type SitePage } from '../lib/site';
+import { imageProps } from '../lib/sanity';
 
-export async function getStaticPaths() {
-  const pages = await getCollection('pages');
-  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+export function getStaticPaths() {
+  return allPages.map((page) => ({ params: { slug: page.id }, props: { page } }));
 }
 
-const { page } = Astro.props;
-const { Content } = await render(page);
-const siblings = (await getCollection('pages'))
+const { page } = Astro.props as { page: SitePage };
+const hero = imageProps(page.heroImage);
+const siblings = allPages
   .filter((p) => p.id !== page.id && p.id.split('/')[0] === page.id.split('/')[0] && p.id.includes('/'))
-  .sort((a, b) => a.data.order - b.data.order);
+  .sort((a, b) => a.order - b.order);
 ---
-<BaseLayout title={page.data.title} description={page.data.summary}>
-  <PageHeader title={page.data.title} eyebrow={page.data.eyebrow} summary={page.data.summary} />
+<BaseLayout title={page.title} description={page.summary}>
+  <PageHeader title={page.title} eyebrow={page.eyebrow} summary={page.summary} />
   <div class="container section body">
     <article class="prose">
-      {page.data.heroImage && <Image src={page.data.heroImage} alt={page.data.heroImageAlt ?? ''} widths={[640, 960]} sizes="(max-width: 700px) 100vw, 700px" class="page-hero" />}
-      <Content />
+      {hero && <Image {...hero} widths={[640, 960]} sizes="(max-width: 700px) 100vw, 700px" class="page-hero" />}
+      <Fragment set:html={page.html} />
     </article>
     {siblings.length > 0 && (
       <aside class="related" aria-label="More in this section">
         <p class="eyebrow">More in this section</p>
         <ul role="list">
-          {siblings.map((s) => <li><a href={`/${s.id}`}>{s.data.title}</a></li>)}
+          {siblings.map((s) => <li><a href={`/${s.id}`}>{s.title}</a></li>)}
         </ul>
       </aside>
     )}

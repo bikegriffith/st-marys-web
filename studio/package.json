@@ -1,0 +1,30 @@
+{
+  "name": "st-marys-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sanity Studio for the St. Mary Catholic School website (the editor office staff use).",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "check": "sanity schema validate",
+    "import-content": "node scripts/build-import.mjs && sanity dataset import ../migration/sanity-import.ndjson production --missing"
+  },
+  "engines": {
+    "node": ">=22.21"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.0.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "mdast-util-from-markdown": "^2.0.2",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
+  }
+}
